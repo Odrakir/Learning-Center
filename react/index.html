@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React for iOS Developers — course index</title>
+<!-- inline:styles.css -->
+<style>
+/* =========================================================================
+   Course: React for iOS Developers — shared stylesheet
+   Inspiration: Tufte. Readable type, generous margins, prints well.
+   Loaded by every lesson and reference document.
+
+   Palette semantics (used consistently across the course):
+     --accent   React cyan  — anything on the WEB / React side
+     --swift    Swift orange — anything on the iOS / Swift side
+   Keep that mapping. The colour itself should tell Ricardo which world
+   a block of code belongs to before he reads a word of it.
+   ========================================================================= */
+
+:root {
+  --ink:        #2b2722;   /* body text, warm near-black */
+  --ink-soft:   #5c554c;   /* secondary text */
+  --paper:      #fdfbf6;   /* cream page */
+  --rule:       #e3ddd2;   /* rules and borders */
+  --accent:     #0b7a9e;   /* React cyan (darkened for contrast on cream) */
+  --accent-lt:  #58c4dc;   /* React cyan, light */
+  --swift:      #c1562a;   /* Swift orange */
+  --good:       #2f7d55;
+  --bad:        #b23b3b;
+  --note-bg:    #f3eee3;
+  --code-bg:    #f7f4ec;
+  --maxw:       42rem;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+main, .wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 3.5rem 1.4rem 6rem;
+}
+
+/* Wide blocks may break the measure — sandboxes, comparisons, tables.
+
+   Centred with relative offset rather than `margin-left: 50%`: the components
+   this gets applied to (.sandbox, .quiz, .sxs) all set their own `margin`
+   shorthand, and being single-class selectors declared later in this file they
+   would reset the margin while the translate still applied — dragging the block
+   half its own width off to the left. `position`/`left` are touched by nothing
+   else, so this survives whatever a component sets. */
+.bleed {
+  width: min(52rem, 94vw);
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+h1, h2, h3 { line-height: 1.18; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 2.25rem; margin: 0 0 0.3rem; }
+h2 { font-size: 1.45rem; margin: 2.8rem 0 0.6rem; }
+h3 { font-size: 1.1rem; margin: 1.8rem 0 0.4rem; color: var(--ink-soft); }
+
+.eyebrow {
+  font-family: var(--sans);
+  text-transform: uppercase; letter-spacing: 0.16em;
+  font-size: 0.72rem; font-weight: 700; color: var(--accent);
+  margin: 0 0 0.6rem;
+}
+.subtitle { color: var(--ink-soft); font-style: italic; font-size: 1.1rem; margin: 0.2rem 0 0; }
+
+p { margin: 0 0 1.1rem; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { border-bottom-color: var(--accent); }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.3rem 0; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+
+/* Inline term markers ---------------------------------------------------- */
+.term  { font-weight: 700; color: var(--accent); font-style: normal; }
+.swiftterm { font-weight: 700; color: var(--swift); font-style: normal; }
+
+/* Code ------------------------------------------------------------------- */
+code {
+  font-family: var(--mono); font-size: 0.82em;
+  background: var(--code-bg); padding: 0.12em 0.34em;
+  border-radius: 4px; border: 1px solid var(--rule);
+}
+pre {
+  font-family: var(--mono); font-size: 0.78rem; line-height: 1.55;
+  background: var(--code-bg); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 0.9rem 1.05rem;
+  overflow-x: auto; margin: 1.2rem 0;
+  -webkit-text-size-adjust: 100%;
+}
+pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+/* Prism theme, tuned to the cream paper ---------------------------------- */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8a8375; font-style: italic; }
+.token.punctuation { color: #7d766a; }
+.token.property, .token.tag, .token.constant, .token.symbol, .token.deleted { color: #0b7a9e; }
+.token.boolean, .token.number { color: #9a5b00; }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #3f7d4e; }
+.token.operator, .token.entity, .token.url { color: #5c554c; }
+.token.atrule, .token.attr-value, .token.keyword { color: #a03a86; }
+.token.function, .token.class-name { color: #b3541e; }
+.token.regex, .token.important, .token.variable { color: #9a5b00; }
+
+/* Swift ⇄ JSX side-by-side ------------------------------------------------ */
+.sxs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border: 1px solid var(--rule); border-radius: 10px;
+  overflow: hidden; margin: 1.6rem 0; background: #fff;
+}
+.sxs > div { padding: 0.9rem 1rem 1rem; min-width: 0; }
+.sxs > div:first-child { border-right: 1px solid var(--rule); background: #fffaf6; }
+.sxs h4 {
+  margin: 0 0 0.5rem; font-size: 0.68rem; letter-spacing: 0.13em;
+  text-transform: uppercase; font-family: var(--sans); font-weight: 700;
+}
+.sxs > div:first-child h4 { color: var(--swift); }
+.sxs > div:last-child  h4 { color: var(--accent); }
+.sxs pre { margin: 0; background: transparent; border: none; padding: 0; font-size: 0.74rem; }
+.sxs p { font-size: 0.85rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
+
+/* Boxes ------------------------------------------------------------------ */
+.note, .keyfact, .gotcha, .primary-source, .ask-teacher {
+  border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; font-size: 0.95rem;
+}
+.note    { background: var(--note-bg); }
+.keyfact { background: var(--note-bg); border-left: 4px solid var(--accent); }
+.gotcha  { background: #fdf1ec; border-left: 4px solid var(--swift); }
+.label {
+  font-family: var(--sans); font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 0.12em; font-weight: 700; display: block; margin-bottom: 0.3rem;
+  color: var(--accent);
+}
+.gotcha .label { color: var(--swift); }
+.note :last-child, .keyfact :last-child, .gotcha :last-child { margin-bottom: 0; }
+
+.primary-source { background: #fff; border: 1px solid var(--rule); border-top: 4px solid var(--accent); }
+.ask-teacher { background: var(--note-bg); border: 1px dashed var(--accent); }
+
+/* Citations -------------------------------------------------------------- */
+.cite {
+  font-family: var(--sans); font-size: 0.62rem; vertical-align: super;
+  color: var(--accent); border: none; padding: 0 0.12em;
+}
+.refs { font-size: 0.8rem; color: var(--ink-soft); }
+.refs ol { padding-left: 1.2rem; }
+.refs li { margin: 0.35rem 0; }
+
+/* Live sandbox ----------------------------------------------------------- */
+.sandbox {
+  margin: 1.6rem 0; border: 1px solid var(--rule); border-radius: 10px;
+  overflow: hidden; background: #fff;
+}
+.sb-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.45rem 0.7rem; background: var(--note-bg);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--ink-soft);
+}
+.sb-bar .sb-title { flex: 1; }
+.sb-bar button {
+  font: inherit; font-size: 0.66rem; letter-spacing: 0.08em;
+  background: #fff; border: 1px solid var(--rule); border-radius: 5px;
+  padding: 0.25rem 0.6rem; cursor: pointer; color: var(--ink-soft);
+}
+.sb-bar button:hover { border-color: var(--accent); color: var(--accent); }
+.sb-panes { display: grid; grid-template-columns: 1fr 1fr; }
+.sb-panes > * { min-width: 0; }
+.sb-editor {
+  font-family: var(--mono); font-size: 0.74rem; line-height: 1.55;
+  border: none; border-right: 1px solid var(--rule); resize: vertical;
+  padding: 0.85rem 0.9rem; background: var(--code-bg); color: var(--ink);
+  width: 100%; display: block; tab-size: 2; outline: none;
+}
+.sb-editor:focus { background: #fffdf7; }
+.sb-right { display: flex; flex-direction: column; }
+.sb-preview { padding: 0.95rem 1rem; font-family: var(--sans); font-size: 0.85rem; line-height: 1.5; flex: 1; }
+.sb-preview button {
+  font: inherit; font-size: 0.85rem; padding: 0.35rem 0.75rem; margin: 0.15rem 0.3rem 0.15rem 0;
+  border: 1px solid var(--rule); border-radius: 6px; background: var(--note-bg);
+  cursor: pointer; color: var(--ink);
+}
+.sb-preview button:hover { border-color: var(--accent); }
+.sb-preview h1 { font-size: 1.3rem; margin: 0 0 0.4rem; }
+.sb-preview h2 { font-size: 1.1rem; margin: 0.6rem 0 0.3rem; }
+.sb-preview h3 { font-size: 0.95rem; margin: 0.5rem 0 0.25rem; color: inherit; }
+.sb-preview p  { margin: 0 0 0.5rem; }
+.sb-preview ul, .sb-preview ol { margin: 0.3rem 0; padding-left: 1.2rem; }
+.sb-preview input {
+  font: inherit; font-size: 0.85rem; padding: 0.3rem 0.5rem;
+  border: 1px solid var(--rule); border-radius: 6px; background: #fff;
+}
+.sb-err {
+  font-family: var(--mono); font-size: 0.7rem; line-height: 1.45;
+  background: #fdf1ec; color: #8c3016; border-top: 1px solid #f0d5c9;
+  padding: 0.7rem 0.9rem; white-space: pre-wrap; display: none;
+}
+.sb-err.show { display: block; }
+.sb-hint {
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-soft);
+  padding: 0.5rem 0.9rem; border-top: 1px solid var(--rule); background: var(--note-bg);
+}
+
+/* Quiz ------------------------------------------------------------------- */
+.quiz { margin: 1.8rem 0; padding: 1.3rem 1.3rem 1rem; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+.quiz .q { font-weight: 600; margin: 0 0 0.85rem; }
+.quiz .q pre { margin: 0.7rem 0; }
+.quiz .opts { display: flex; flex-direction: column; gap: 0.45rem; }
+.quiz button.opt {
+  text-align: left; font: inherit; font-size: 0.92rem;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 7px;
+  padding: 0.55rem 0.8rem; cursor: pointer; color: var(--ink);
+  transition: border-color .12s, background .12s;
+}
+.quiz button.opt code { font-size: 0.86em; background: #fff; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt:disabled { cursor: default; opacity: 0.97; }
+.quiz button.opt.correct { background: #e9f4ee; border-color: var(--good); color: var(--good); font-weight: 600; }
+.quiz button.opt.wrong   { background: #f8ebeb; border-color: var(--bad); color: var(--bad); }
+.quiz .fb { margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-soft); min-height: 1.2rem; }
+.quiz .fb.show { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; } }
+
+/* Tables ----------------------------------------------------------------- */
+table { border-collapse: collapse; width: 100%; margin: 1.4rem 0; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--sans); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+td code { font-size: 0.85em; }
+
+/* Navigation ------------------------------------------------------------- */
+.lesson-nav {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 0.82rem;
+}
+.lesson-nav a { border: none; }
+
+/* Print ------------------------------------------------------------------ */
+@media print {
+  :root { --paper: #fff; --code-bg: #f6f6f6; }
+  body { font-size: 11pt; }
+  .ask-teacher, .lesson-nav, .sb-bar button { display: none; }
+  .bleed { width: auto; position: static; left: auto; transform: none; }
+  a { color: var(--ink); border: none; }
+  .cite { color: var(--ink-soft); }
+  pre { white-space: pre-wrap; }
+  .sandbox, .quiz, .sxs { break-inside: avoid; }
+}
+
+/* Narrow ----------------------------------------------------------------- */
+@media (max-width: 700px) {
+  html { font-size: 17px; }
+  .bleed { width: auto; position: static; left: auto; transform: none; }
+  .sxs { grid-template-columns: 1fr; }
+  .sxs > div:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+  .sb-panes { grid-template-columns: 1fr; }
+  .sb-editor { border-right: none; border-bottom: 1px solid var(--rule); }
+}
+</style>
+<!-- /inline -->
+<style>
+  ol.lessons { list-style: none; margin: 0; padding: 0; }
+  ol.lessons li { border-bottom: 1px solid var(--rule); }
+  ol.lessons a { display: flex; gap: .9rem; align-items: baseline; padding: .9rem .2rem;
+    border: none; color: var(--ink); }
+  ol.lessons a:hover { background: var(--note-bg); }
+  .num { font-family: var(--sans); font-weight: 700; color: var(--accent);
+    font-size: .85rem; flex: 0 0 1.6rem; }
+  .t { flex: 1; }
+  .t .dek { display: block; color: var(--ink-soft); font-style: italic;
+    font-size: .85rem; margin-top: .15rem; }
+  .upcoming { color: var(--ink-soft); font-size: .9rem; }
+  .upcoming li { margin: .35rem 0; }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="eyebrow">Course</p>
+  <h1>React for iOS Developers</h1>
+  <p class="subtitle">Reading, reviewing and eventually writing React — taught as
+  a delta from SwiftUI, with the JavaScript smuggled in as needed.</p>
+
+  <h2>Lessons</h2>
+  <ol class="lessons">
+    <li><a href="lessons/0001-a-component-is-a-function.html">
+      <span class="num">01</span>
+      <span class="t">A Component Is a Function
+        <span class="dek">Components, JSX, and what the browser actually runs.</span>
+      </span></a></li>
+    <li><a href="lessons/0002-props-are-the-contract.html">
+      <span class="num">02</span>
+      <span class="t">Props Are the Contract
+        <span class="dek">Reading a component's interface: props, children, and events up.</span>
+      </span></a></li>
+  </ol>
+
+  <h2>Reference</h2>
+  <ul class="upcoming">
+    <li><a href="reference/js-for-swift-devs.html">JavaScript for Swift Developers</a>
+      — the syntax map, printable.</li>
+    <li><a href="reference/glossary.html">Glossary</a> — React vocabulary with iOS
+      anchors, and where they break.</li>
+  </ul>
+
+  <h2>Where this is going</h2>
+  <ul class="upcoming">
+    <li>State and why re-rendering is the whole model</li>
+    <li>Lists, keys, and the bugs they cause</li>
+    <li>Lifting state up — React's answer to <code>@Binding</code></li>
+    <li>Effects, and why most of them shouldn't exist</li>
+    <li>Reading a web repo: <code>package.json</code>, the build, TypeScript</li>
+  </ul>
+
+  <div class="note">
+    The mission is in <code>MISSION.md</code>, sources in <code>RESOURCES.md</code>.
+    Lessons run live React in the page — no setup required. Every page is
+    self-contained: styles and scripts are inlined, so opening the file
+    straight off disk always works. Shared components live in
+    <code>assets/</code>; after editing one, run <code>python3 build.py</code>
+    to push it into every page.
+  </div>
+
+</main>
+</body>
+</html>

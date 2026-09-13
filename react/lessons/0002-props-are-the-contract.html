@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2 — Props Are the Contract</title>
+<!-- inline:styles.css -->
+<style>
+/* =========================================================================
+   Course: React for iOS Developers — shared stylesheet
+   Inspiration: Tufte. Readable type, generous margins, prints well.
+   Loaded by every lesson and reference document.
+
+   Palette semantics (used consistently across the course):
+     --accent   React cyan  — anything on the WEB / React side
+     --swift    Swift orange — anything on the iOS / Swift side
+   Keep that mapping. The colour itself should tell Ricardo which world
+   a block of code belongs to before he reads a word of it.
+   ========================================================================= */
+
+:root {
+  --ink:        #2b2722;   /* body text, warm near-black */
+  --ink-soft:   #5c554c;   /* secondary text */
+  --paper:      #fdfbf6;   /* cream page */
+  --rule:       #e3ddd2;   /* rules and borders */
+  --accent:     #0b7a9e;   /* React cyan (darkened for contrast on cream) */
+  --accent-lt:  #58c4dc;   /* React cyan, light */
+  --swift:      #c1562a;   /* Swift orange */
+  --good:       #2f7d55;
+  --bad:        #b23b3b;
+  --note-bg:    #f3eee3;
+  --code-bg:    #f7f4ec;
+  --maxw:       42rem;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+main, .wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 3.5rem 1.4rem 6rem;
+}
+
+/* Wide blocks may break the measure — sandboxes, comparisons, tables.
+
+   Centred with relative offset rather than `margin-left: 50%`: the components
+   this gets applied to (.sandbox, .quiz, .sxs) all set their own `margin`
+   shorthand, and being single-class selectors declared later in this file they
+   would reset the margin while the translate still applied — dragging the block
+   half its own width off to the left. `position`/`left` are touched by nothing
+   else, so this survives whatever a component sets. */
+.bleed {
+  width: min(52rem, 94vw);
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+h1, h2, h3 { line-height: 1.18; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 2.25rem; margin: 0 0 0.3rem; }
+h2 { font-size: 1.45rem; margin: 2.8rem 0 0.6rem; }
+h3 { font-size: 1.1rem; margin: 1.8rem 0 0.4rem; color: var(--ink-soft); }
+
+.eyebrow {
+  font-family: var(--sans);
+  text-transform: uppercase; letter-spacing: 0.16em;
+  font-size: 0.72rem; font-weight: 700; color: var(--accent);
+  margin: 0 0 0.6rem;
+}
+.subtitle { color: var(--ink-soft); font-style: italic; font-size: 1.1rem; margin: 0.2rem 0 0; }
+
+p { margin: 0 0 1.1rem; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { border-bottom-color: var(--accent); }
+ul, ol { padding-left: 1.3rem; }
+li { margin: 0.3rem 0; }
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.6rem 0; }
+
+/* Inline term markers ---------------------------------------------------- */
+.term  { font-weight: 700; color: var(--accent); font-style: normal; }
+.swiftterm { font-weight: 700; color: var(--swift); font-style: normal; }
+
+/* Code ------------------------------------------------------------------- */
+code {
+  font-family: var(--mono); font-size: 0.82em;
+  background: var(--code-bg); padding: 0.12em 0.34em;
+  border-radius: 4px; border: 1px solid var(--rule);
+}
+pre {
+  font-family: var(--mono); font-size: 0.78rem; line-height: 1.55;
+  background: var(--code-bg); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 0.9rem 1.05rem;
+  overflow-x: auto; margin: 1.2rem 0;
+  -webkit-text-size-adjust: 100%;
+}
+pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+/* Prism theme, tuned to the cream paper ---------------------------------- */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8a8375; font-style: italic; }
+.token.punctuation { color: #7d766a; }
+.token.property, .token.tag, .token.constant, .token.symbol, .token.deleted { color: #0b7a9e; }
+.token.boolean, .token.number { color: #9a5b00; }
+.token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #3f7d4e; }
+.token.operator, .token.entity, .token.url { color: #5c554c; }
+.token.atrule, .token.attr-value, .token.keyword { color: #a03a86; }
+.token.function, .token.class-name { color: #b3541e; }
+.token.regex, .token.important, .token.variable { color: #9a5b00; }
+
+/* Swift ⇄ JSX side-by-side ------------------------------------------------ */
+.sxs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border: 1px solid var(--rule); border-radius: 10px;
+  overflow: hidden; margin: 1.6rem 0; background: #fff;
+}
+.sxs > div { padding: 0.9rem 1rem 1rem; min-width: 0; }
+.sxs > div:first-child { border-right: 1px solid var(--rule); background: #fffaf6; }
+.sxs h4 {
+  margin: 0 0 0.5rem; font-size: 0.68rem; letter-spacing: 0.13em;
+  text-transform: uppercase; font-family: var(--sans); font-weight: 700;
+}
+.sxs > div:first-child h4 { color: var(--swift); }
+.sxs > div:last-child  h4 { color: var(--accent); }
+.sxs pre { margin: 0; background: transparent; border: none; padding: 0; font-size: 0.74rem; }
+.sxs p { font-size: 0.85rem; color: var(--ink-soft); margin: 0.6rem 0 0; }
+
+/* Boxes ------------------------------------------------------------------ */
+.note, .keyfact, .gotcha, .primary-source, .ask-teacher {
+  border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; font-size: 0.95rem;
+}
+.note    { background: var(--note-bg); }
+.keyfact { background: var(--note-bg); border-left: 4px solid var(--accent); }
+.gotcha  { background: #fdf1ec; border-left: 4px solid var(--swift); }
+.label {
+  font-family: var(--sans); font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 0.12em; font-weight: 700; display: block; margin-bottom: 0.3rem;
+  color: var(--accent);
+}
+.gotcha .label { color: var(--swift); }
+.note :last-child, .keyfact :last-child, .gotcha :last-child { margin-bottom: 0; }
+
+.primary-source { background: #fff; border: 1px solid var(--rule); border-top: 4px solid var(--accent); }
+.ask-teacher { background: var(--note-bg); border: 1px dashed var(--accent); }
+
+/* Citations -------------------------------------------------------------- */
+.cite {
+  font-family: var(--sans); font-size: 0.62rem; vertical-align: super;
+  color: var(--accent); border: none; padding: 0 0.12em;
+}
+.refs { font-size: 0.8rem; color: var(--ink-soft); }
+.refs ol { padding-left: 1.2rem; }
+.refs li { margin: 0.35rem 0; }
+
+/* Live sandbox ----------------------------------------------------------- */
+.sandbox {
+  margin: 1.6rem 0; border: 1px solid var(--rule); border-radius: 10px;
+  overflow: hidden; background: #fff;
+}
+.sb-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.45rem 0.7rem; background: var(--note-bg);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--ink-soft);
+}
+.sb-bar .sb-title { flex: 1; }
+.sb-bar button {
+  font: inherit; font-size: 0.66rem; letter-spacing: 0.08em;
+  background: #fff; border: 1px solid var(--rule); border-radius: 5px;
+  padding: 0.25rem 0.6rem; cursor: pointer; color: var(--ink-soft);
+}
+.sb-bar button:hover { border-color: var(--accent); color: var(--accent); }
+.sb-panes { display: grid; grid-template-columns: 1fr 1fr; }
+.sb-panes > * { min-width: 0; }
+.sb-editor {
+  font-family: var(--mono); font-size: 0.74rem; line-height: 1.55;
+  border: none; border-right: 1px solid var(--rule); resize: vertical;
+  padding: 0.85rem 0.9rem; background: var(--code-bg); color: var(--ink);
+  width: 100%; display: block; tab-size: 2; outline: none;
+}
+.sb-editor:focus { background: #fffdf7; }
+.sb-right { display: flex; flex-direction: column; }
+.sb-preview { padding: 0.95rem 1rem; font-family: var(--sans); font-size: 0.85rem; line-height: 1.5; flex: 1; }
+.sb-preview button {
+  font: inherit; font-size: 0.85rem; padding: 0.35rem 0.75rem; margin: 0.15rem 0.3rem 0.15rem 0;
+  border: 1px solid var(--rule); border-radius: 6px; background: var(--note-bg);
+  cursor: pointer; color: var(--ink);
+}
+.sb-preview button:hover { border-color: var(--accent); }
+.sb-preview h1 { font-size: 1.3rem; margin: 0 0 0.4rem; }
+.sb-preview h2 { font-size: 1.1rem; margin: 0.6rem 0 0.3rem; }
+.sb-preview h3 { font-size: 0.95rem; margin: 0.5rem 0 0.25rem; color: inherit; }
+.sb-preview p  { margin: 0 0 0.5rem; }
+.sb-preview ul, .sb-preview ol { margin: 0.3rem 0; padding-left: 1.2rem; }
+.sb-preview input {
+  font: inherit; font-size: 0.85rem; padding: 0.3rem 0.5rem;
+  border: 1px solid var(--rule); border-radius: 6px; background: #fff;
+}
+.sb-err {
+  font-family: var(--mono); font-size: 0.7rem; line-height: 1.45;
+  background: #fdf1ec; color: #8c3016; border-top: 1px solid #f0d5c9;
+  padding: 0.7rem 0.9rem; white-space: pre-wrap; display: none;
+}
+.sb-err.show { display: block; }
+.sb-hint {
+  font-family: var(--sans); font-size: 0.74rem; color: var(--ink-soft);
+  padding: 0.5rem 0.9rem; border-top: 1px solid var(--rule); background: var(--note-bg);
+}
+
+/* Quiz ------------------------------------------------------------------- */
+.quiz { margin: 1.8rem 0; padding: 1.3rem 1.3rem 1rem; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+.quiz .q { font-weight: 600; margin: 0 0 0.85rem; }
+.quiz .q pre { margin: 0.7rem 0; }
+.quiz .opts { display: flex; flex-direction: column; gap: 0.45rem; }
+.quiz button.opt {
+  text-align: left; font: inherit; font-size: 0.92rem;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 7px;
+  padding: 0.55rem 0.8rem; cursor: pointer; color: var(--ink);
+  transition: border-color .12s, background .12s;
+}
+.quiz button.opt code { font-size: 0.86em; background: #fff; }
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt:disabled { cursor: default; opacity: 0.97; }
+.quiz button.opt.correct { background: #e9f4ee; border-color: var(--good); color: var(--good); font-weight: 600; }
+.quiz button.opt.wrong   { background: #f8ebeb; border-color: var(--bad); color: var(--bad); }
+.quiz .fb { margin: 0.85rem 0 0; font-size: 0.9rem; color: var(--ink-soft); min-height: 1.2rem; }
+.quiz .fb.show { animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; } }
+
+/* Tables ----------------------------------------------------------------- */
+table { border-collapse: collapse; width: 100%; margin: 1.4rem 0; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--sans); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+td code { font-size: 0.85em; }
+
+/* Navigation ------------------------------------------------------------- */
+.lesson-nav {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--rule);
+  font-family: var(--sans); font-size: 0.82rem;
+}
+.lesson-nav a { border: none; }
+
+/* Print ------------------------------------------------------------------ */
+@media print {
+  :root { --paper: #fff; --code-bg: #f6f6f6; }
+  body { font-size: 11pt; }
+  .ask-teacher, .lesson-nav, .sb-bar button { display: none; }
+  .bleed { width: auto; position: static; left: auto; transform: none; }
+  a { color: var(--ink); border: none; }
+  .cite { color: var(--ink-soft); }
+  pre { white-space: pre-wrap; }
+  .sandbox, .quiz, .sxs { break-inside: avoid; }
+}
+
+/* Narrow ----------------------------------------------------------------- */
+@media (max-width: 700px) {
+  html { font-size: 17px; }
+  .bleed { width: auto; position: static; left: auto; transform: none; }
+  .sxs { grid-template-columns: 1fr; }
+  .sxs > div:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+  .sb-panes { grid-template-columns: 1fr; }
+  .sb-editor { border-right: none; border-bottom: 1px solid var(--rule); }
+}
+</style>
+<!-- /inline -->
+</head>
+<body>
+<main>
+
+  <p class="eyebrow">React for iOS Developers · Lesson 2</p>
+  <h1>Props Are the Contract</h1>
+  <p class="subtitle">Every component you open in a pull request begins with a
+  list of what it needs. Learn to read that line and you know the component's
+  whole interface before you read its body.</p>
+
+  <hr>
+
+  <h2>First, from memory</h2>
+
+  <p>No looking back at <a href="0001-a-component-is-a-function.html">lesson 1</a>.
+  Retrieval is the point.</p>
+
+  <div class="quiz" data-correct="0">
+    <p class="q">In JSX, what is the difference between <code>count="3"</code> and <code>count={3}</code>?</p>
+    <div class="opts">
+      <button class="opt" data-why="">Quotes give a string; braces give a value.</button>
+      <button class="opt" data-why="It is the other way round entirely.">Braces give a string; quotes give a value.</button>
+      <button class="opt" data-why="One arrives as text, the other as a number.">Both give a number; the choice is style.</button>
+    </div>
+    <p class="fb" data-ok="Right — quotes are literal text, braces drop into JavaScript."
+       data-no="Not quite — quotes pass the literal characters; braces evaluate JavaScript."></p>
+  </div>
+
+  <h2>The one idea</h2>
+
+  <p>A SwiftUI view declares what it needs as stored properties, and the caller
+  fills them in through the memberwise initialiser. React does the same job with
+  one object, handed in as the function's only argument.</p>
+
+  <div class="sxs">
+    <div>
+      <h4>SwiftUI</h4>
+<pre><code class="language-swift">struct Badge: View {
+  var label: String
+  var count: Int
+
+  var body: some View {
+    Text("\(label): \(count)")
+  }
+}
+
+Badge(label: "Inbox", count: 3)</code></pre>
+      <p>The property list <em>is</em> the interface.</p>
+    </div>
+    <div>
+      <h4>React</h4>
+<pre><code class="language-jsx">function Badge({ label, count }) {
+
+  return (
+    &lt;span&gt;{label}: {count}&lt;/span&gt;
+  );
+}
+
+
+&lt;Badge label="Inbox" count={3} /&gt;</code></pre>
+      <p>The parameter list is the interface.</p>
+    </div>
+  </div>
+
+  <p>React calls your function with a single object — <code>{ label: "Inbox",
+  count: 3 }</code> — and <code>{ label, count }</code> in the parameter list
+  unpacks it.<a class="cite" href="#r1">1</a> That unpacking is plain JavaScript
+  <span class="term">destructuring</span>, not a React feature.<a class="cite" href="#r2">2</a>
+  Which means the un-destructured form is equally valid, and you will meet it:</p>
+
+<pre><code class="language-jsx">function Badge(props) {
+  return &lt;span&gt;{props.label}: {props.count}&lt;/span&gt;;
+}</code></pre>
+
+  <div class="keyfact">
+    <span class="label">Hold onto this</span>
+    The parameter list of a React component is its public API. Read it the way
+    you read a Swift <code>init</code> — before anything else, and expecting it to
+    tell you everything the component needs from the outside world.
+  </div>
+
+  <h2>Seven shapes you'll meet in review</h2>
+
+  <p>Props carry anything JavaScript can hold: strings, numbers, objects, arrays,
+  functions, even JSX. Most of the syntax in a real pull request is one of these
+  seven forms. This table is the practical core of the lesson — the
+  <a href="../reference/glossary.html">glossary</a> keeps a copy.</p>
+
+  <table class="bleed">
+    <tr><th>What you see</th><th>What it means</th></tr>
+    <tr>
+      <td><code>function Row({ title })</code></td>
+      <td>Destructured props. The common form. <code>title</code> is used bare in the body.</td>
+    </tr>
+    <tr>
+      <td><code>function Row(props)</code></td>
+      <td>The same thing undestructured — read <code>props.title</code> inside. No difference in behaviour.</td>
+    </tr>
+    <tr>
+      <td><code>{ title = "Untitled" }</code></td>
+      <td>A default, used only when the prop is missing or <code>undefined</code>. Passing
+        <code>null</code> or <code>0</code> does <em>not</em> trigger it.<a class="cite" href="#r1">1</a></td>
+    </tr>
+    <tr>
+      <td><code>&lt;Row disabled /&gt;</code></td>
+      <td>Shorthand for <code>disabled={true}</code>. A bare prop name is always <code>true</code>.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;Row {...rest} /&gt;</code></td>
+      <td>Spread: forward every key of <code>rest</code> as a separate prop. Convenient,
+        and it hides the contract — the docs say use it "with restraint."<a class="cite" href="#r1">1</a>
+        A fair review comment when it is everywhere.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;Row onSave={handleSave} /&gt;</code></td>
+      <td>A function passed down, for the child to call back. This is how events travel
+        <em>up</em>. Convention: the prop starts <code>on</code>, the function starts
+        <code>handle</code>.<a class="cite" href="#r3">3</a></td>
+    </tr>
+    <tr>
+      <td><code>&lt;Row&gt;…&lt;/Row&gt;</code></td>
+      <td>Anything nested inside arrives as the prop <code>children</code>.<a class="cite" href="#r1">1</a></td>
+    </tr>
+  </table>
+
+  <h2><code>children</code> is <code>@ViewBuilder</code></h2>
+
+  <p>That last row deserves its own demo, because it is the one that makes
+  layout components possible. In SwiftUI you take a content closure; in React you
+  take a prop that happens to be named <code>children</code>, and React fills it
+  in with whatever was nested inside your tag.</p>
+
+  <div class="sxs">
+    <div>
+      <h4>SwiftUI</h4>
+<pre><code class="language-swift">struct Card&lt;Content: View&gt;: View {
+  var title: String
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack {
+      Text(title)
+      content
+    }
+  }
+}</code></pre>
+    </div>
+    <div>
+      <h4>React</h4>
+<pre><code class="language-jsx">function Card({ title, children }) {
+
+
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</code></pre>
+    </div>
+  </div>
+
+  <p>No generics, no attribute, no special type. It is an ordinary prop with a
+  reserved name. Edit the nested content below and watch it land inside the card:</p>
+
+  <div class="sandbox bleed" data-title="children — whatever you nest, arrives as a prop"
+       data-hint="The double braces in style={{ … }} are not special syntax: the outer pair is JSX dropping into JavaScript, the inner pair is an object literal.">
+    <script type="text/plain" class="sb-src">
+function Card({ title, children }) {
+  return (
+    <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}>
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Card title="Pull request #412">
+      <p>Adds keyboard shortcuts to the editor.</p>
+      <p>3 files changed.</p>
+    </Card>
+  );
+}
+    </script>
+  </div>
+
+  <h2>Props down, events up</h2>
+
+  <p>Data only ever moves one way: a parent passes props to a child, never the
+  reverse. So when a child needs to <em>cause</em> something, the parent passes
+  down a function and the child calls it. The child announces; the parent
+  decides.<a class="cite" href="#r3">3</a></p>
+
+  <div class="sandbox bleed" data-title="The child calls; the parent acts"
+       data-hint="Try moving handleApprove so it lives inside Toolbar instead. It still works — but now the parent has no say, and that is exactly the structure this pattern exists to avoid.">
+    <script type="text/plain" class="sb-src">
+function Toolbar({ onApprove }) {
+  return <button onClick={onApprove}>Approve</button>;
+}
+
+function App() {
+  function handleApprove() {
+    alert("Approved by the parent, not the button.");
+  }
+
+  return (
+    <div>
+      <p>Reviewing pull request #412</p>
+      <Toolbar onApprove={handleApprove} />
+    </div>
+  );
+}
+    </script>
+  </div>
+
+  <p>One detail in there is worth more review comments than anything else on this
+  page. It is <code>onClick={onApprove}</code>, not
+  <code>onClick={onApprove()}</code>. The first hands React the function to call
+  later. The second <em>calls it right now</em>, during render, and hands React
+  whatever it returned.<a class="cite" href="#r3">3</a> The button then appears to
+  fire itself on page load and do nothing when clicked.</p>
+
+  <div class="gotcha">
+    <span class="label">Where the SwiftUI analogy breaks</span>
+    <p>SwiftUI has <code>@Binding</code>: you hand a child write access to your
+    state, and the child assigns to it directly. React has nothing like it. Props
+    are <em>read-only snapshots</em><a class="cite" href="#r4">4</a> — a child
+    cannot write back through them, and must never modify what it was given.</p>
+    <p>So reach for a binding and you will write <code>props.items.push(…)</code>
+    or <code>props.user.name = "x"</code>. That compiles, mutates an object the
+    parent still owns, and produces a bug where the data changed but nothing
+    re-rendered. The React answer is always the pattern above: pass a function
+    down instead of a binding.</p>
+  </div>
+
+  <h2>Your turn</h2>
+
+  <p>Make the output read exactly <em>Ricardo changed 3 files. Needs review.</em>
+  Two things to notice: the author and count come from props, and the final
+  sentence is nested inside the tag — so the parameter list is currently
+  incomplete.</p>
+
+  <div class="sandbox bleed" data-title="Exercise — accept all three"
+       data-expect="Ricardo changed 3 files. Needs review." data-rows="12">
+    <script type="text/plain" class="sb-src">
+function ReviewRow({ author, files }) {
+  // Target: Ricardo changed 3 files. Needs review.
+  // The last sentence arrives as children — accept it above.
+  return <p>TODO</p>;
+}
+
+function App() {
+  return (
+    <ReviewRow author="Ricardo" files={3}>Needs review.</ReviewRow>
+  );
+}
+    </script>
+  </div>
+
+  <p>Once it passes, add a default so <code>files</code> falls back to
+  <code>0</code>, then delete <code>files={3}</code> from <code>App</code> and
+  confirm the output changes rather than breaking.</p>
+
+  <h2>Check yourself</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="q">This is in a pull request. What is the review comment?</p>
+    <pre><code class="language-jsx">function Cart({ items }) {
+  items.push({ id: 9, name: "Pen" });
+  return &lt;p&gt;{items.length} items&lt;/p&gt;;
+}</code></pre>
+    <div class="opts">
+      <button class="opt" data-why="">It mutates a prop, which a child may not do.</button>
+      <button class="opt" data-why="Both forms of reading props are fine.">It reads a prop without destructuring it first.</button>
+      <button class="opt" data-why="Numbers render in JSX perfectly well.">It renders a number, which JSX cannot show.</button>
+    </div>
+    <p class="fb" data-ok="Right — props are read-only. The array belongs to the parent, and this edits it behind the parent's back."
+       data-no="Not quite — the bug is the push. Props are read-only, and this one mutates an array the parent still owns."></p>
+  </div>
+
+  <div class="quiz" data-correct="1">
+    <p class="q">Why is <code>&lt;button onClick={handleSave()}&gt;</code> wrong?</p>
+    <div class="opts">
+      <button class="opt" data-why="The parentheses mean it is called, not passed.">It passes a function, so the click does nothing.</button>
+      <button class="opt" data-why="">It calls the function at render, not on click.</button>
+      <button class="opt" data-why="Quotes would pass literal text, not a function.">It needs quotes around the handler name here.</button>
+    </div>
+    <p class="fb" data-ok="Right — the parentheses run it immediately during render. Drop them and pass the function itself."
+       data-no="Not quite — the parentheses call it during render, so React receives the return value, not the function."></p>
+  </div>
+
+  <div class="quiz" data-correct="2">
+    <p class="q">A child component needs to change a value its parent owns. What does React expect?</p>
+    <div class="opts">
+      <button class="opt" data-why="Props are read-only in the child, always.">The child assigns a new value to the prop.</button>
+      <button class="opt" data-why="There is no two-way binding in React.">The parent binds the value to the child.</button>
+      <button class="opt" data-why="">The parent passes a function the child calls.</button>
+    </div>
+    <p class="fb" data-ok="Right — props down, events up. The child reports; the parent decides what changes."
+       data-no="Not quite — the child can only ask. The parent passes down a function for the child to call."></p>
+  </div>
+
+  <div class="primary-source">
+    <span class="label">Read next — primary source</span>
+    <a href="https://react.dev/learn/passing-props-to-a-component">react.dev — Passing Props to a Component</a>.
+    Ten minutes, and the three challenges at the bottom are worth doing rather
+    than skimming. If you have five more, follow it with
+    <a href="https://react.dev/learn/responding-to-events">Responding to Events</a>
+    for the handler conventions.
+  </div>
+
+  <div class="ask-teacher">
+    <span class="label">Ask your teacher</span>
+    <p>Bring back anything that didn't land — especially if the
+    <code>@Binding</code> comparison still feels like it ought to work. That
+    instinct is the single most common way a SwiftUI developer writes a React bug,
+    and it is worth taking apart properly.</p>
+    <p>Two questions I have for you: <strong>is your team's web code
+    TypeScript?</strong> Typed props change how a PR reads, and if so that lesson
+    moves much earlier. And <strong>could you bring a real pull request from your
+    repo to a session?</strong> Reviewing your own codebase would be worth more
+    than any exercise I can invent.</p>
+  </div>
+
+  <h2 id="refs" class="refs">References</h2>
+  <div class="refs">
+    <ol>
+      <li id="r1"><a href="https://react.dev/learn/passing-props-to-a-component">Passing Props to a Component — react.dev</a>. Source for defaults, spread ("use spread syntax with restraint"), and <code>children</code>.</li>
+      <li id="r2"><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring">Destructuring assignment — MDN</a>. See also the course's <a href="../reference/js-for-swift-devs.html">JS ⇄ Swift cheat sheet</a>.</li>
+      <li id="r3"><a href="https://react.dev/learn/responding-to-events">Responding to Events — react.dev</a>: "Functions passed to event handlers must be passed, not called."</li>
+      <li id="r4"><a href="https://react.dev/learn/passing-props-to-a-component">react.dev</a>: "Props are read-only snapshots in time: every render receives a new version of props." Why mutation breaks React: <a href="https://react.dev/learn/keeping-components-pure">Keeping Components Pure</a>.</li>
+    </ol>
+  </div>
+
+  <nav class="lesson-nav">
+    <span><a href="0001-a-component-is-a-function.html">← Lesson 1</a> · <a href="../index.html">Course index</a></span>
+    <span>
+      <a href="../reference/js-for-swift-devs.html">JS ⇄ Swift cheat sheet</a> ·
+      <a href="../reference/glossary.html">Glossary</a>
+    </span>
+  </nav>
+
+</main>
+
+<!-- Big libraries stay external: ~4 MB is too much to inline per lesson.
+     They sit in ./vendor/ — a SUBdirectory of this file, which browsers load
+     over file:// far more reliably than a ../ parent path. If that still fails
+     (or the folder is missing), each line falls back to the CDN. -->
+<script src="vendor/react.development.js"></script>
+<script>window.React||document.write('<scr'+'ipt src="https://unpkg.com/react@18.3.1/umd/react.development.js"><\/scr'+'ipt>');</script>
+<script src="vendor/react-dom.development.js"></script>
+<script>window.ReactDOM||document.write('<scr'+'ipt src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"><\/scr'+'ipt>');</script>
+<script src="vendor/babel.min.js"></script>
+<script>window.Babel||document.write('<scr'+'ipt src="https://unpkg.com/@babel/standalone@7.28.4/babel.min.js"><\/scr'+'ipt>');</script>
+
+<!-- inline:prism.js -->
+<script>
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var n=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,t=0,r={},a={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(n){return n instanceof i?new i(n.type,e(n.content),n.alias):Array.isArray(n)?n.map(e):n.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++t}),e.__id},clone:function e(n,t){var r,i;switch(t=t||{},a.util.type(n)){case"Object":if(i=a.util.objId(n),t[i])return t[i];for(var l in r={},t[i]=r,n)n.hasOwnProperty(l)&&(r[l]=e(n[l],t));return r;case"Array":return i=a.util.objId(n),t[i]?t[i]:(r=[],t[i]=r,n.forEach((function(n,a){r[a]=e(n,t)})),r);default:return n}},getLanguage:function(e){for(;e;){var t=n.exec(e.className);if(t)return t[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,t){e.className=e.className.replace(RegExp(n,"gi"),""),e.classList.add("language-"+t)},currentScript:function(){if("undefined"==typeof document)return null;if(document.currentScript&&"SCRIPT"===document.currentScript.tagName)return document.currentScript;try{throw new Error}catch(r){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(r.stack)||[])[1];if(e){var n=document.getElementsByTagName("script");for(var t in n)if(n[t].src==e)return n[t]}return null}},isActive:function(e,n,t){for(var r="no-"+n;e;){var a=e.classList;if(a.contains(n))return!0;if(a.contains(r))return!1;e=e.parentElement}return!!t}},languages:{plain:r,plaintext:r,text:r,txt:r,extend:function(e,n){var t=a.util.clone(a.languages[e]);for(var r in n)t[r]=n[r];return t},insertBefore:function(e,n,t,r){var i=(r=r||a.languages)[e],l={};for(var o in i)if(i.hasOwnProperty(o)){if(o==n)for(var s in t)t.hasOwnProperty(s)&&(l[s]=t[s]);t.hasOwnProperty(o)||(l[o]=i[o])}var u=r[e];return r[e]=l,a.languages.DFS(a.languages,(function(n,t){t===u&&n!=e&&(this[n]=l)})),l},DFS:function e(n,t,r,i){i=i||{};var l=a.util.objId;for(var o in n)if(n.hasOwnProperty(o)){t.call(n,o,n[o],r||o);var s=n[o],u=a.util.type(s);"Object"!==u||i[l(s)]?"Array"!==u||i[l(s)]||(i[l(s)]=!0,e(s,t,o,i)):(i[l(s)]=!0,e(s,t,null,i))}}},plugins:{},highlightAll:function(e,n){a.highlightAllUnder(document,e,n)},highlightAllUnder:function(e,n,t){var r={callback:t,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};a.hooks.run("before-highlightall",r),r.elements=Array.prototype.slice.apply(r.container.querySelectorAll(r.selector)),a.hooks.run("before-all-elements-highlight",r);for(var i,l=0;i=r.elements[l++];)a.highlightElement(i,!0===n,r.callback)},highlightElement:function(n,t,r){var i=a.util.getLanguage(n),l=a.languages[i];a.util.setLanguage(n,i);var o=n.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&a.util.setLanguage(o,i);var s={element:n,language:i,grammar:l,code:n.textContent};function u(e){s.highlightedCode=e,a.hooks.run("before-insert",s),s.element.innerHTML=s.highlightedCode,a.hooks.run("after-highlight",s),a.hooks.run("complete",s),r&&r.call(s.element)}if(a.hooks.run("before-sanity-check",s),(o=s.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!s.code)return a.hooks.run("complete",s),void(r&&r.call(s.element));if(a.hooks.run("before-highlight",s),s.grammar)if(t&&e.Worker){var c=new Worker(a.filename);c.onmessage=function(e){u(e.data)},c.postMessage(JSON.stringify({language:s.language,code:s.code,immediateClose:!0}))}else u(a.highlight(s.code,s.grammar,s.language));else u(a.util.encode(s.code))},highlight:function(e,n,t){var r={code:e,grammar:n,language:t};if(a.hooks.run("before-tokenize",r),!r.grammar)throw new Error('The language "'+r.language+'" has no grammar.');return r.tokens=a.tokenize(r.code,r.grammar),a.hooks.run("after-tokenize",r),i.stringify(a.util.encode(r.tokens),r.language)},tokenize:function(e,n){var t=n.rest;if(t){for(var r in t)n[r]=t[r];delete n.rest}var a=new s;return u(a,a.head,e),o(e,a,n,a.head,0),function(e){for(var n=[],t=e.head.next;t!==e.tail;)n.push(t.value),t=t.next;return n}(a)},hooks:{all:{},add:function(e,n){var t=a.hooks.all;t[e]=t[e]||[],t[e].push(n)},run:function(e,n){var t=a.hooks.all[e];if(t&&t.length)for(var r,i=0;r=t[i++];)r(n)}},Token:i};function i(e,n,t,r){this.type=e,this.content=n,this.alias=t,this.length=0|(r||"").length}function l(e,n,t,r){e.lastIndex=n;var a=e.exec(t);if(a&&r&&a[1]){var i=a[1].length;a.index+=i,a[0]=a[0].slice(i)}return a}function o(e,n,t,r,s,g){for(var f in t)if(t.hasOwnProperty(f)&&t[f]){var h=t[f];h=Array.isArray(h)?h:[h];for(var d=0;d<h.length;++d){if(g&&g.cause==f+","+d)return;var v=h[d],p=v.inside,m=!!v.lookbehind,y=!!v.greedy,k=v.alias;if(y&&!v.pattern.global){var x=v.pattern.toString().match(/[imsuy]*$/)[0];v.pattern=RegExp(v.pattern.source,x+"g")}for(var b=v.pattern||v,w=r.next,A=s;w!==n.tail&&!(g&&A>=g.reach);A+=w.value.length,w=w.next){var P=w.value;if(n.length>e.length)return;if(!(P instanceof i)){var E,S=1;if(y){if(!(E=l(b,A,e,m))||E.index>=e.length)break;var L=E.index,O=E.index+E[0].length,C=A;for(C+=w.value.length;L>=C;)C+=(w=w.next).value.length;if(A=C-=w.value.length,w.value instanceof i)continue;for(var j=w;j!==n.tail&&(C<O||"string"==typeof j.value);j=j.next)S++,C+=j.value.length;S--,P=e.slice(A,C),E.index-=A}else if(!(E=l(b,0,P,m)))continue;L=E.index;var N=E[0],_=P.slice(0,L),M=P.slice(L+N.length),W=A+P.length;g&&W>g.reach&&(g.reach=W);var I=w.prev;if(_&&(I=u(n,I,_),A+=_.length),c(n,I,S),w=u(n,I,new i(f,p?a.tokenize(N,p):N,k,N)),M&&u(n,w,M),S>1){var T={cause:f+","+d,reach:W};o(e,n,t,w.prev,A,T),g&&T.reach>g.reach&&(g.reach=T.reach)}}}}}}function s(){var e={value:null,prev:null,next:null},n={value:null,prev:e,next:null};e.next=n,this.head=e,this.tail=n,this.length=0}function u(e,n,t){var r=n.next,a={value:t,prev:n,next:r};return n.next=a,r.prev=a,e.length++,a}function c(e,n,t){for(var r=n.next,a=0;a<t&&r!==e.tail;a++)r=r.next;n.next=r,r.prev=n,e.length-=a}if(e.Prism=a,i.stringify=function e(n,t){if("string"==typeof n)return n;if(Array.isArray(n)){var r="";return n.forEach((function(n){r+=e(n,t)})),r}var i={type:n.type,content:e(n.content,t),tag:"span",classes:["token",n.type],attributes:{},language:t},l=n.alias;l&&(Array.isArray(l)?Array.prototype.push.apply(i.classes,l):i.classes.push(l)),a.hooks.run("wrap",i);var o="";for(var s in i.attributes)o+=" "+s+'="'+(i.attributes[s]||"").replace(/"/g,"&quot;")+'"';return"<"+i.tag+' class="'+i.classes.join(" ")+'"'+o+">"+i.content+"</"+i.tag+">"},!e.document)return e.addEventListener?(a.disableWorkerMessageHandler||e.addEventListener("message",(function(n){var t=JSON.parse(n.data),r=t.language,i=t.code,l=t.immediateClose;e.postMessage(a.highlight(i,a.languages[r],r)),l&&e.close()}),!1),a):a;var g=a.util.currentScript();function f(){a.manual||a.highlightAll()}if(g&&(a.filename=g.src,g.hasAttribute("data-manual")&&(a.manual=!0)),!a.manual){var h=document.readyState;"loading"===h||"interactive"===h&&g&&g.defer?document.addEventListener("DOMContentLoaded",f):window.requestAnimationFrame?window.requestAnimationFrame(f):window.setTimeout(f,16)}return a}(_self);"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism);
+Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/};
+Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp("(^|[^\\w$])(?:NaN|Infinity|0[bB][01]+(?:_[01]+)*n?|0[oO][0-7]+(?:_[0-7]+)*n?|0[xX][\\dA-Fa-f]+(?:_[\\dA-Fa-f]+)*n?|\\d+(?:_\\d+)*n|(?:\\d+(?:_\\d+)*(?:\\.(?:\\d+(?:_\\d+)*)?)?|\\.\\d+(?:_\\d+)*)(?:[Ee][+-]?\\d+(?:_\\d+)*)?)(?![\\w$])"),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp("((?:^|[^$\\w\\xA0-\\uFFFF.\"'\\])\\s]|\\b(?:return|yield))\\s*)/(?:(?:\\[(?:[^\\]\\\\\r\n]|\\\\.)*\\]|\\\\.|[^/\\\\\\[\r\n])+/[dgimyus]{0,7}|(?:\\[(?:[^[\\]\\\\\r\n]|\\\\.|\\[(?:[^[\\]\\\\\r\n]|\\\\.|\\[(?:[^[\\]\\\\\r\n]|\\\\.)*\\])*\\])*\\]|\\\\.|[^/\\\\\\[\r\n])+/[dgimyus]{0,7}v[dgimyus]{0,7})(?=(?:\\s|/\\*(?:[^*]|\\*(?!/))*\\*/)*(?:$|[\r\n,.;:})\\]]|//))"),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute("on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)","javascript")),Prism.languages.js=Prism.languages.javascript;
+!function(t){var n=t.util.clone(t.languages.javascript),e="(?:\\{<S>*\\.{3}(?:[^{}]|<BRACES>)*\\})";function a(t,n){return t=t.replace(/<S>/g,(function(){return"(?:\\s|//.*(?!.)|/\\*(?:[^*]|\\*(?!/))\\*/)"})).replace(/<BRACES>/g,(function(){return"(?:\\{(?:\\{(?:\\{[^{}]*\\}|[^{}])*\\}|[^{}])*\\})"})).replace(/<SPREAD>/g,(function(){return e})),RegExp(t,n)}e=a(e).source,t.languages.jsx=t.languages.extend("markup",n),t.languages.jsx.tag.pattern=a("</?(?:[\\w.:-]+(?:<S>+(?:[\\w.:$-]+(?:=(?:\"(?:\\\\[^]|[^\\\\\"])*\"|'(?:\\\\[^]|[^\\\\'])*'|[^\\s{'\"/>=]+|<BRACES>))?|<SPREAD>))*<S>*/?)?>"),t.languages.jsx.tag.inside.tag.pattern=/^<\/?[^\s>\/]*/,t.languages.jsx.tag.inside["attr-value"].pattern=/=(?!\{)(?:"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*'|[^\s'">]+)/,t.languages.jsx.tag.inside.tag.inside["class-name"]=/^[A-Z]\w*(?:\.[A-Z]\w*)*$/,t.languages.jsx.tag.inside.comment=n.comment,t.languages.insertBefore("inside","attr-name",{spread:{pattern:a("<SPREAD>"),inside:t.languages.jsx}},t.languages.jsx.tag),t.languages.insertBefore("inside","special-attr",{script:{pattern:a("=<BRACES>"),alias:"language-javascript",inside:{"script-punctuation":{pattern:/^=(?=\{)/,alias:"punctuation"},rest:t.languages.jsx}}},t.languages.jsx.tag);var s=function(t){return t?"string"==typeof t?t:"string"==typeof t.content?t.content:t.content.map(s).join(""):""},g=function(n){for(var e=[],a=0;a<n.length;a++){var o=n[a],i=!1;if("string"!=typeof o&&("tag"===o.type&&o.content[0]&&"tag"===o.content[0].type?"</"===o.content[0].content[0].content?e.length>0&&e[e.length-1].tagName===s(o.content[0].content[1])&&e.pop():"/>"===o.content[o.content.length-1].content||e.push({tagName:s(o.content[0].content[1]),openedBraces:0}):e.length>0&&"punctuation"===o.type&&"{"===o.content?e[e.length-1].openedBraces++:e.length>0&&e[e.length-1].openedBraces>0&&"punctuation"===o.type&&"}"===o.content?e[e.length-1].openedBraces--:i=!0),(i||"string"==typeof o)&&e.length>0&&0===e[e.length-1].openedBraces){var r=s(o);a<n.length-1&&("string"==typeof n[a+1]||"plain-text"===n[a+1].type)&&(r+=s(n[a+1]),n.splice(a+1,1)),a>0&&("string"==typeof n[a-1]||"plain-text"===n[a-1].type)&&(r=s(n[a-1])+r,n.splice(a-1,1),a--),n[a]=new t.Token("plain-text",r,null,r)}o.content&&"string"!=typeof o.content&&g(o.content)}};t.hooks.add("after-tokenize",(function(t){"jsx"!==t.language&&"tsx"!==t.language||g(t.tokens)}))}(Prism);
+Prism.languages.swift={comment:{pattern:/(^|[^\\:])(?:\/\/.*|\/\*(?:[^/*]|\/(?!\*)|\*(?!\/)|\/\*(?:[^*]|\*(?!\/))*\*\/)*\*\/)/,lookbehind:!0,greedy:!0},"string-literal":[{pattern:RegExp('(^|[^"#])(?:"(?:\\\\(?:\\((?:[^()]|\\([^()]*\\))*\\)|\r\n|[^(])|[^\\\\\r\n"])*"|"""(?:\\\\(?:\\((?:[^()]|\\([^()]*\\))*\\)|[^(])|[^\\\\"]|"(?!""))*""")(?!["#])'),lookbehind:!0,greedy:!0,inside:{interpolation:{pattern:/(\\\()(?:[^()]|\([^()]*\))*(?=\))/,lookbehind:!0,inside:null},"interpolation-punctuation":{pattern:/^\)|\\\($/,alias:"punctuation"},punctuation:/\\(?=[\r\n])/,string:/[\s\S]+/}},{pattern:RegExp('(^|[^"#])(#+)(?:"(?:\\\\(?:#+\\((?:[^()]|\\([^()]*\\))*\\)|\r\n|[^#])|[^\\\\\r\n])*?"|"""(?:\\\\(?:#+\\((?:[^()]|\\([^()]*\\))*\\)|[^#])|[^\\\\])*?""")\\2'),lookbehind:!0,greedy:!0,inside:{interpolation:{pattern:/(\\#+\()(?:[^()]|\([^()]*\))*(?=\))/,lookbehind:!0,inside:null},"interpolation-punctuation":{pattern:/^\)|\\#+\($/,alias:"punctuation"},string:/[\s\S]+/}}],directive:{pattern:RegExp("#(?:(?:elseif|if)\\b(?:[ \t]*(?:![ \t]*)?(?:\\b\\w+\\b(?:[ \t]*\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))(?:[ \t]*(?:&&|\\|\\|))?)+|(?:else|endif)\\b)"),alias:"property",inside:{"directive-name":/^#\w+/,boolean:/\b(?:false|true)\b/,number:/\b\d+(?:\.\d+)*\b/,operator:/!|&&|\|\||[<>]=?/,punctuation:/[(),]/}},literal:{pattern:/#(?:colorLiteral|column|dsohandle|file(?:ID|Literal|Path)?|function|imageLiteral|line)\b/,alias:"constant"},"other-directive":{pattern:/#\w+\b/,alias:"property"},attribute:{pattern:/@\w+/,alias:"atrule"},"function-definition":{pattern:/(\bfunc\s+)\w+/,lookbehind:!0,alias:"function"},label:{pattern:/\b(break|continue)\s+\w+|\b[a-zA-Z_]\w*(?=\s*:\s*(?:for|repeat|while)\b)/,lookbehind:!0,alias:"important"},keyword:/\b(?:Any|Protocol|Self|Type|actor|as|assignment|associatedtype|associativity|async|await|break|case|catch|class|continue|convenience|default|defer|deinit|didSet|do|dynamic|else|enum|extension|fallthrough|fileprivate|final|for|func|get|guard|higherThan|if|import|in|indirect|infix|init|inout|internal|is|isolated|lazy|left|let|lowerThan|mutating|none|nonisolated|nonmutating|open|operator|optional|override|postfix|precedencegroup|prefix|private|protocol|public|repeat|required|rethrows|return|right|safe|self|set|some|static|struct|subscript|super|switch|throw|throws|try|typealias|unowned|unsafe|var|weak|where|while|willSet)\b/,boolean:/\b(?:false|true)\b/,nil:{pattern:/\bnil\b/,alias:"constant"},"short-argument":/\$\d+\b/,omit:{pattern:/\b_\b/,alias:"keyword"},number:/\b(?:[\d_]+(?:\.[\de_]+)?|0x[a-f0-9_]+(?:\.[a-f0-9p_]+)?|0b[01_]+|0o[0-7_]+)\b/i,"class-name":/\b[A-Z](?:[A-Z_\d]*[a-z]\w*)?\b/,function:/\b[a-z_]\w*(?=\s*\()/i,constant:/\b(?:[A-Z_]{2,}|k[A-Z][A-Za-z_]+)\b/,operator:/[-+*/%=!<>&|^~?]+|\.[.\-+*/%=!<>&|^~?]+/,punctuation:/[{}[\]();,.:\\]/},Prism.languages.swift["string-literal"].forEach((function(e){e.inside.interpolation.inside=Prism.languages.swift}));
+
+/* Prism 1.30.0 — core + clike + javascript + jsx + swift. Manual highlight only. */
+</script>
+<!-- /inline -->
+<!-- inline:sandbox.js -->
+<script>
+/* =========================================================================
+   <Sandbox> — live, editable React running inside the lesson page.
+   Reused by every lesson in this course. Requires, loaded before it:
+     vendor/react.development.js, vendor/react-dom.development.js,
+     vendor/babel.min.js
+   (React 19 no longer ships UMD builds, so this course pins React 18.3.1.
+    Every API taught here — function components, JSX, useState, props —
+    is identical in React 19.)
+
+   Markup:
+     <div class="sandbox"
+          data-title="Try it"          optional  bar caption
+          data-hint="..."              optional  footer text
+          data-render="App"            optional  component to mount
+          data-rows="12"               optional  editor height
+          data-expect="Hello, Ricardo!">   optional  auto-graded target text
+       <script type="text/plain" class="sb-src">
+   function App() {
+     return <h1>Hello</h1>;
+   }
+       <\/script>
+     </div>
+
+   The <script type="text/plain"> wrapper means JSX can contain raw `<`
+   without HTML-escaping it.
+
+   In scope for user code: React, plus the common hooks by bare name
+   (useState, useEffect, useRef, useMemo, useCallback, useReducer).
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  /* Handed to user code as function parameters rather than prepended as a
+     line of source, so Babel's error line numbers still match the editor. */
+  var SCOPE = ["React", "useState", "useEffect", "useRef", "useMemo",
+               "useCallback", "useReducer"];
+
+  /* Strip the leading indentation the HTML source forced on us. */
+  function dedent(src) {
+    var lines = src.replace(/\t/g, "  ").split("\n");
+    while (lines.length && !lines[0].trim()) lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    var indent = lines.reduce(function (min, line) {
+      if (!line.trim()) return min;
+      var m = line.match(/^ */)[0].length;
+      return m < min ? m : min;
+    }, Infinity);
+    if (!isFinite(indent)) indent = 0;
+    return lines
+      .map(function (l) {
+        return l.slice(indent);
+      })
+      .join("\n");
+  }
+
+  function norm(s) {
+    return (s || "").replace(/\s+/g, " ").trim();
+  }
+
+  /* Catches errors thrown during render so one bad edit doesn't blank the
+     page — the learner sees React's real message instead. */
+  function makeBoundary(onError) {
+    function Boundary(props) {
+      React.Component.call(this, props);
+      this.state = { error: null };
+    }
+    Boundary.prototype = Object.create(React.Component.prototype);
+    Boundary.prototype.constructor = Boundary;
+    Boundary.getDerivedStateFromError = function (error) {
+      return { error: error };
+    };
+    Boundary.prototype.componentDidCatch = function (error) {
+      onError(error);
+    };
+    Boundary.prototype.render = function () {
+      return this.state.error ? null : this.props.children;
+    };
+    return Boundary;
+  }
+
+  function initSandbox(el) {
+    var srcNode = el.querySelector(".sb-src");
+    if (!srcNode) return;
+
+    var original = dedent(srcNode.textContent);
+    var componentName = el.getAttribute("data-render") || "App";
+    var expected = el.getAttribute("data-expect");
+    var hint = el.getAttribute("data-hint");
+    var title = el.getAttribute("data-title") || "Live React — edit me";
+    var rows =
+      parseInt(el.getAttribute("data-rows"), 10) ||
+      Math.max(6, original.split("\n").length + 1);
+
+    srcNode.remove();
+
+    /* ---- build the shell ------------------------------------------------ */
+    el.innerHTML =
+      '<div class="sb-bar">' +
+      '<span class="sb-title"></span>' +
+      '<button type="button" class="sb-run">Run</button>' +
+      '<button type="button" class="sb-reset">Reset</button>' +
+      "</div>" +
+      '<div class="sb-panes">' +
+      '<textarea class="sb-editor" spellcheck="false" autocapitalize="off" ' +
+      'autocorrect="off" autocomplete="off"></textarea>' +
+      '<div class="sb-right"><div class="sb-preview"></div></div>' +
+      "</div>" +
+      '<div class="sb-err"></div>' +
+      (hint || expected ? '<div class="sb-hint"></div>' : "");
+
+    el.querySelector(".sb-title").textContent = title;
+    var editor = el.querySelector(".sb-editor");
+    var preview = el.querySelector(".sb-preview");
+    var errBox = el.querySelector(".sb-err");
+    var hintBox = el.querySelector(".sb-hint");
+    editor.rows = rows;
+    editor.value = original;
+    if (hintBox && hint) hintBox.textContent = hint;
+
+    var root = null;
+    var container = null;
+
+    function showError(e) {
+      errBox.textContent = String((e && e.message) || e);
+      errBox.classList.add("show");
+    }
+    function clearError() {
+      errBox.textContent = "";
+      errBox.classList.remove("show");
+    }
+
+    function grade() {
+      if (!expected || !hintBox) return;
+      var got = norm(preview.textContent);
+      var ok = got === norm(expected);
+      hintBox.innerHTML = "";
+      var pill = document.createElement("span");
+      pill.style.fontWeight = "700";
+      pill.style.color = ok ? "var(--good)" : "var(--ink-soft)";
+      pill.textContent = ok ? "✓ That's it — " : "Target — ";
+      hintBox.appendChild(pill);
+      hintBox.appendChild(
+        document.createTextNode(
+          ok ? "the output matches the target." : "make the output read: " + expected
+        )
+      );
+    }
+
+    function run() {
+      clearError();
+
+      var code;
+      try {
+        code = Babel.transform(editor.value, {
+          presets: ["react"],
+          filename: "sandbox.jsx",
+        }).code;
+      } catch (e) {
+        showError(e); // syntax error — keep the last good render on screen
+        return;
+      }
+
+      var Component;
+      try {
+        /* eslint-disable no-new-func */
+        var factory = Function.apply(null, SCOPE.concat(
+          code + "\n;return typeof " + componentName + " !== 'undefined' ? " +
+            componentName + " : null;"
+        ));
+        Component = factory.apply(null, SCOPE.map(function (name) {
+          return name === "React" ? React : React[name];
+        }));
+      } catch (e) {
+        showError(e);
+        return;
+      }
+
+      if (typeof Component !== "function") {
+        showError(
+          "This sandbox mounts a component called `" + componentName +
+            "`. Define `function " + componentName + "() { ... }` and return some JSX from it."
+        );
+        return;
+      }
+
+      /* Fresh container every run: no stale roots, no leftover state. */
+      if (root) {
+        try { root.unmount(); } catch (e) { /* ignore */ }
+      }
+      preview.innerHTML = "";
+      container = document.createElement("div");
+      preview.appendChild(container);
+
+      var Boundary = makeBoundary(showError);
+      root = ReactDOM.createRoot(container);
+      try {
+        root.render(
+          React.createElement(Boundary, null, React.createElement(Component))
+        );
+      } catch (e) {
+        showError(e);
+        return;
+      }
+      /* Render is async-ish; grade after it has flushed. */
+      setTimeout(grade, 0);
+    }
+
+    /* ---- wiring --------------------------------------------------------- */
+    var timer = null;
+    editor.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(run, 500);
+    });
+
+    /* Tab indents instead of leaving the editor. */
+    editor.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+      var s = editor.selectionStart;
+      var t = editor.selectionEnd;
+      editor.value = editor.value.slice(0, s) + "  " + editor.value.slice(t);
+      editor.selectionStart = editor.selectionEnd = s + 2;
+    });
+
+    el.querySelector(".sb-run").addEventListener("click", run);
+    el.querySelector(".sb-reset").addEventListener("click", function () {
+      editor.value = original;
+      run();
+    });
+
+    run();
+  }
+
+  function ready(fn) {
+    if (document.readyState !== "loading") fn();
+    else document.addEventListener("DOMContentLoaded", fn);
+  }
+
+  ready(function () {
+    if (typeof React === "undefined" || typeof ReactDOM === "undefined" ||
+        typeof Babel === "undefined") {
+      Array.prototype.forEach.call(
+        document.querySelectorAll(".sandbox"),
+        function (el) {
+          el.innerHTML =
+            '<div class="sb-err show">The live sandbox could not start: React ' +
+            "or Babel did not load. They come from the vendor/ folder beside " +
+            "this lesson, with a CDN fallback — so either that folder is " +
+            "missing and you are offline, or the scripts were blocked. " +
+            "Reconnect and reload.</div>";
+        }
+      );
+      return;
+    }
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".sandbox"),
+      initSandbox
+    );
+  });
+})();
+</script>
+<!-- /inline -->
+<!-- inline:quiz.js -->
+<script>
+/* =========================================================================
+   Quiz — single-answer retrieval practice with immediate feedback.
+   Shared across every lesson in this course.
+
+   Markup:
+     <div class="quiz" data-correct="2">
+       <p class="q">Question text</p>
+       <div class="opts">
+         <button class="opt" data-why="why this one is wrong">Option A</button>
+         <button class="opt" data-why="...">Option B</button>
+         <button class="opt" data-why="...">Option C</button>
+       </div>
+       <p class="fb" data-ok="Right — ..." data-no="Not quite — ..."></p>
+     </div>
+
+   data-correct is the zero-based index. A clicked option's data-why is
+   appended to the feedback line, so a wrong answer explains *itself*
+   rather than only revealing the right one.
+
+   Keep every option the same length: formatting must not leak the answer.
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  function initQuiz(quiz) {
+    var correct = parseInt(quiz.getAttribute("data-correct"), 10);
+    var opts = Array.prototype.slice.call(quiz.querySelectorAll(".opt"));
+    var fb = quiz.querySelector(".fb");
+    var answered = false;
+
+    opts.forEach(function (btn, i) {
+      btn.addEventListener("click", function () {
+        if (answered) return;
+        answered = true;
+
+        opts.forEach(function (b, j) {
+          b.disabled = true;
+          if (j === correct) b.classList.add("correct");
+        });
+        if (i !== correct) btn.classList.add("wrong");
+
+        if (!fb) return;
+        var base =
+          i === correct
+            ? fb.getAttribute("data-ok") || "Correct."
+            : fb.getAttribute("data-no") || "Not quite — the right answer is marked above.";
+        var why = btn.getAttribute("data-why");
+        fb.textContent = why ? base + " " + why : base;
+        fb.classList.add("show");
+      });
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState !== "loading") fn();
+    else document.addEventListener("DOMContentLoaded", fn);
+  }
+
+  ready(function () {
+    Array.prototype.slice.call(document.querySelectorAll(".quiz")).forEach(initQuiz);
+  });
+})();
+</script>
+<!-- /inline -->
+</body>
+</html>
