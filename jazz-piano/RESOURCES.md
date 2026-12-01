@@ -13,6 +13,9 @@
 - [YouTube: Hoffman Academy](https://www.youtube.com/@HoffmanAcademy)
   Widely recommended for absolute piano fundamentals — hand position, note reading, keyboard geography — taught simply without being dumbed down. Use for: the very first steps (this is not jazz-specific, but the fundamentals transfer directly).
 
+- Chord charts for *Fly Me to the Moon* (cross-checks, not authoritative editions): [National Guitar Academy](https://nationalguitaracademy.com/songs/fly-me-to-the-moon-chords/), [Jon MacLennan](https://www.jonmaclennan.com/blog/fly-me-to-the-moon-chords), [Piano With Nate](https://pianowithnate.com/All-Songs/fly-me-to-the-moon), [PianoGroove — Unlocking Lead Sheets](https://pianogroove.com/?p=31579).
+  These agree on bars 1–8 in C. Use for: checking a tune's changes before teaching them. For a definitive chart, use a published lead sheet (e.g. the Bart Howard lead sheet on Musicnotes).
+
 ## Gaps
 - No confirmed source yet on simple jazz standards arrangements pitched at a true beginner (need a "first 3 standards to learn" resource). Search target for a future session.
 - No confirmed source yet specifically on beginner jazz improvisation (as opposed to comping/voicings). Revisit once basic chords and a couple of standards are solid.

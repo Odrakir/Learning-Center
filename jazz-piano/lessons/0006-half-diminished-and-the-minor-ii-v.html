@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 — Half-Diminished and the Minor ii–V</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6b6b; --rule:#e0ddd6; --bg:#fdfcf9;
+    --accent:#7a5c2e; --good:#2f6b3f; --bad:#a23b2e; --card:#f6f3ec;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    line-height:1.6; margin:0; padding:3rem 1.25rem 5rem;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:42rem;margin:0 auto}
+  .kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.16em;color:var(--accent);margin-bottom:.4rem}
+  h1{font-size:2.2rem;line-height:1.15;margin:0 0 .5rem}
+  .dek{font-style:italic;color:var(--muted);font-size:1.1rem;margin-bottom:.5rem}
+  .mission{background:var(--card);border-left:3px solid var(--accent);padding:.8rem 1.1rem;
+    font-size:.95rem;margin:1.8rem 0;border-radius:0 4px 4px 0}
+  .mission b{color:var(--accent)}
+  h2{font-size:1.35rem;margin:2.6rem 0 .6rem;border-bottom:1px solid var(--rule);padding-bottom:.3rem}
+  p{margin:.8rem 0}
+  ul{padding-left:1.2rem}
+  li{margin:.4rem 0}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;
+    background:#efe9dc;padding:.05rem .3rem;border-radius:3px}
+  .pull{font-size:1.15rem;font-style:italic;color:#333;border-left:3px solid var(--rule);
+    margin:1.6rem 0;padding:.2rem 0 .2rem 1.1rem}
+  .num{font-variant-numeric:oldstyle-nums}
+  .src{background:#1a1a1a;color:#f3efe6;border-radius:6px;padding:1.1rem 1.3rem;margin:2rem 0}
+  .src .kicker{color:#d8b878}
+  .src a{color:#e8c98a}
+  .footer{margin-top:3rem;border-top:1px solid var(--rule);padding-top:1.2rem;font-size:.9rem;color:var(--muted)}
+  .ask{background:#eef3f6;border-left:3px solid #3a6b8a;padding:.8rem 1.1rem;border-radius:0 4px 4px 0;font-size:.95rem;margin:1.6rem 0}
+  sup.cite{font-size:.7em;font-family:ui-sans-serif,system-ui,sans-serif}
+  sup.cite a{text-decoration:none}
+
+  /* family tree table */
+  table.tree{border-collapse:collapse;width:100%;margin:1.2rem 0;font-size:.95rem}
+  table.tree th,table.tree td{padding:.45rem .6rem;border-bottom:1px solid var(--rule);text-align:left}
+  table.tree th{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.75rem;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--muted);font-weight:600}
+  table.tree td.sym{font-weight:700;color:var(--accent);white-space:nowrap}
+  table.tree td.half{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;white-space:nowrap}
+  table.tree tr.new td{background:#f1e6cf}
+  table.tree .chg{color:var(--bad);font-weight:700}
+
+  /* widgets (shared pattern, from Lessons 2–5) */
+  .widget{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:1.2rem 1rem 1.4rem;margin:1.4rem 0}
+  .widget-head{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.7rem}
+  .widget-head strong{font-family:ui-sans-serif,system-ui,sans-serif}
+  .widget-status{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem;color:var(--muted)}
+
+  .sheet-scroll{overflow-x:auto;padding-bottom:.4rem}
+  .sheet{background:#fff;border-radius:6px;border:1px solid var(--rule);padding:.6rem .4rem .3rem;min-width:600px}
+  .sheet svg{display:block;margin:0 auto;width:100%;height:auto}
+  .sheet rect.hl{fill:transparent;transition:fill .15s}
+  .sheet rect.hl.now{fill:#f1e6cf}
+  .sheet rect.hl.ok{fill:#d9ecdd}
+  .sheet rect.hl.miss{fill:#f3d6d1}
+
+  .kbd-scroll{overflow-x:auto;padding-bottom:.4rem;margin-top:.8rem}
+  .kbd{position:relative;width:644px;height:172px;margin:0 auto;touch-action:manipulation}
+  .white{
+    position:absolute;top:0;width:44px;height:170px;background:#fffdf8;
+    border:1px solid #c9c2b3;border-radius:0 0 4px 4px;cursor:pointer;user-select:none;
+    transition:background .08s;
+  }
+  .white:hover{background:#fff7ea}
+  .white.pressed{background:#f1dfb8}
+  .white .lbl{position:absolute;bottom:8px;left:0;right:0;text-align:center;
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:.72rem;color:var(--muted);pointer-events:none}
+  .white.is-root{outline:3px solid var(--accent);outline-offset:-3px;background:#f1dfb8}
+  .white.lit,.white.selected{background:#e9dcb8}
+  .white.correct{background:#d9ecdd}
+  .white.wrong{background:#f3d6d1}
+  .white.missed{background:#fff;outline:3px dashed var(--good);outline-offset:-5px}
+  .black{
+    position:absolute;top:0;width:28px;height:100px;background:#1c1a17;
+    border-radius:0 0 3px 3px;z-index:2;cursor:pointer;user-select:none;
+    transition:background .08s;
+  }
+  .black:hover{background:#3a3630}
+  .black.pressed{background:#5c5648}
+  .black.is-root{outline:3px solid #d8b878;outline-offset:-3px}
+  .black.lit,.black.selected{background:#8a6d3a}
+  .black.correct{background:#2f6b3f}
+  .black.wrong{background:#a23b2e}
+  .black.missed{outline:3px dashed #7fc28f;outline-offset:-4px}
+
+  .btnrow{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+  button.action{
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem;font-weight:600;
+    background:#fff;border:1px solid var(--accent);color:var(--accent);
+    border-radius:5px;padding:.5rem .9rem;cursor:pointer;
+  }
+  button.action:hover{background:#fdf3e2}
+  button.action:disabled{opacity:.4;cursor:default}
+  .readout{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem;color:#333;min-height:1.3em;margin-top:.7rem}
+  .readout .fn{font-weight:700;color:var(--accent)}
+  .quiz-prompt{font-family:ui-sans-serif,system-ui,sans-serif;font-size:1rem;margin:.8rem 0 0}
+  .quiz-prompt b{color:var(--accent);font-size:1.15rem}
+  .quiz-fb{font-family:ui-sans-serif,system-ui,sans-serif;font-size:.88rem;min-height:1.3em;margin-top:.5rem}
+  .quiz-fb.r{color:var(--good)}
+  .quiz-fb.w{color:var(--bad)}
+  .score{font-style:italic;color:var(--muted);margin-top:.6rem}
+  @media print{body{background:#fff;padding:0}.ask{background:#f3f3f3}.widget{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Lesson <span class="num">06</span> · Your First Standard · Jazz Piano</div>
+  <h1>Half-Diminished and the Minor ii–V</h1>
+  <div class="dek">One new chord shape — and with it, the whole first section of <em>Fly Me to the Moon</em>.</div>
+
+  <div class="mission">
+    <b>Why this, now?</b> Last lesson you read bars 1–4 of <em>Fly Me to the Moon</em> and found you already
+    knew every chord. Bars 5–8 are almost the same: four of the five chords there are ones you know. The
+    one you don't is the <strong>half-diminished</strong> chord, and it opens the most common move in minor
+    keys. Learn it and you can play the tune's whole first section (the <em>A section</em>) — the next step
+    toward <a href="../MISSION.md">playing a full standard solo</a>.
+  </div>
+
+  <h2>The new chord: flat one more note</h2>
+  <p>In <a href="0003-minor-and-dominant-seventh-chords.html">Lesson 3</a> you built the 7th chords as a
+  family tree: start from maj7, <strong>flat the 7th</strong> to get dom7, then <strong>flat the 3rd
+  too</strong> to get min7. The new chord is one more step down the same path: start from min7 and
+  <strong>flat the 5th</strong>.</p>
+
+  <table class="tree">
+    <tr><th>Symbol</th><th>Half steps above the root</th><th>On C</th><th>What changed</th></tr>
+    <tr><td class="sym">Cmaj7</td><td class="half">4 · 7 · 11</td><td>C E G B</td><td>starting point</td></tr>
+    <tr><td class="sym">C7</td><td class="half">4 · 7 · <span class="chg">10</span></td><td>C E G B♭</td><td>flat the 7th</td></tr>
+    <tr><td class="sym">Cm7</td><td class="half"><span class="chg">3</span> · 7 · 10</td><td>C E♭ G B♭</td><td>flat the 3rd too</td></tr>
+    <tr class="new"><td class="sym">Cm7♭5</td><td class="half">3 · <span class="chg">6</span> · 10</td><td>C E♭ G♭ B♭</td><td>flat the 5th too</td></tr>
+  </table>
+
+  <p>The name says exactly what to do: <strong>m7♭5</strong> means "a minor 7 with a flat 5." Its other name
+  is <strong>half-diminished</strong>, and some lead sheets write it with a small circle and a slash:
+  <code>Bø7</code> means the same thing as <code>Bm7♭5</code>.
+  Press each button to hear the four colors, one after another. Listen for the last one: darker and less
+  settled, as if it needs to go somewhere next.</p>
+
+  <div class="widget">
+    <div class="widget-head">
+      <strong>Same root, four colors</strong>
+      <span class="widget-status" id="status1">Press a button.</span>
+    </div>
+    <div class="kbd-scroll"><div class="kbd" id="kbd1"></div></div>
+    <div class="btnrow">
+      <button class="action" data-demo="0">Cmaj7</button>
+      <button class="action" data-demo="1">C7</button>
+      <button class="action" data-demo="2">Cm7</button>
+      <button class="action" data-demo="3">Cm7♭5 (new)</button>
+    </div>
+  </div>
+
+  <p class="pull">"Root, then 3, 6, 10 half steps up. Or just play a min7 and drop the 5th by one key."</p>
+
+  <h2>Practice: build it, mixed with the others</h2>
+  <p>Six chords. The root is marked; click the three notes above it, then <em>Check</em>. Half-diminished
+  rounds are mixed in with min7 and dom7 rounds, so you have to read each symbol before you play
+  it. That mixing is the point: on a real lead sheet, the symbol is the only clue you get.</p>
+
+  <div class="widget">
+    <div class="widget-head">
+      <strong>Chord builder</strong>
+      <span class="widget-status" id="status2">Press start to begin.</span>
+    </div>
+    <div class="kbd-scroll"><div class="kbd" id="kbd2"></div></div>
+    <p class="quiz-prompt" id="prompt2"></p>
+    <p class="quiz-fb" id="fb2"></p>
+    <p class="score" id="score2"></p>
+    <div class="btnrow">
+      <button class="action" id="start2">Start (6 chords)</button>
+      <button class="action" id="check2" style="display:none">Check chord</button>
+      <button class="action" id="next2" style="display:none">Next chord</button>
+    </div>
+  </div>
+
+  <h2>The minor ii–V–i</h2>
+  <p>You already know the <a href="0004-the-ii-v-i-progression.html">ii–V–I</a>: from the home note, go up
+  <strong>2</strong> half steps for ii and <strong>7</strong> for V. A <strong>minor ii–V–i</strong> uses the
+  <em>same root formula</em>, but lands on a minor chord. Only the chord colors change:</p>
+  <ul>
+    <li><strong>Major</strong>, home C: <code>Dm7 → G7 → Cmaj7</code></li>
+    <li><strong>Minor</strong>, home A: <code>Bm7♭5 → E7 → Am7</code> (B is A + 2; E is A + 7)</li>
+  </ul>
+  <p>So the ii chord becomes half-diminished, the V stays a dom7, and the i is a min7.<sup class="cite"><a href="#s1">[1]</a></sup>
+  One detail to watch: <strong>E7</strong> has a <strong>G♯</strong> in it, even though the rest of this
+  stretch is almost all white keys. That G♯ is what pulls your ear so strongly to the A. Hear both
+  versions:</p>
+
+  <div class="widget">
+    <div class="widget-head">
+      <strong>Major vs. minor ii–V</strong>
+      <span class="widget-status" id="status3">Press a button.</span>
+    </div>
+    <div class="kbd-scroll"><div class="kbd" id="kbd3"></div></div>
+    <div class="readout" id="readout3">&nbsp;</div>
+    <div class="btnrow">
+      <button class="action" id="maj3">Major: Dm7 – G7 – Cmaj7</button>
+      <button class="action" id="min3">Minor: Bm7♭5 – E7 – Am7</button>
+    </div>
+  </div>
+
+  <h2>Play the whole A section</h2>
+  <p>Here are bars 1–8 of <em>Fly Me to the Moon</em> in C.<sup class="cite"><a href="#s1">[1]</a></sup>
+  Bars 1–4 are from last lesson. Bars 5–8 are <strong>Fmaj7</strong>, then the minor ii–V–i you just
+  learned. Press <em>Listen first</em>, then <em>Play it yourself</em>. This time <strong>no root is
+  marked</strong>: for each highlighted bar, read the symbol, click its four notes, and check. You can play
+  the notes in any octave. You'll get feedback on every chord.</p>
+
+  <div class="widget">
+    <div class="widget-head">
+      <strong>Fly Me to the Moon — A section (bars 1–8)</strong>
+      <span class="widget-status" id="status4">Listen first, then play.</span>
+    </div>
+    <div class="sheet-scroll"><div class="sheet">
+      <svg id="sheet4" viewBox="0 0 760 120" role="img" aria-label="Fly Me to the Moon, bars 1 to 8, chord symbols"></svg>
+    </div></div>
+    <div class="kbd-scroll"><div class="kbd" id="kbd4"></div></div>
+    <p class="quiz-prompt" id="prompt4"></p>
+    <p class="quiz-fb" id="fb4"></p>
+    <p class="score" id="score4"></p>
+    <div class="btnrow">
+      <button class="action" id="listen4">Listen first</button>
+      <button class="action" id="start4">Play it yourself</button>
+      <button class="action" id="check4" style="display:none">Check chord</button>
+      <button class="action" id="next4" style="display:none">Next bar</button>
+    </div>
+  </div>
+
+  <p>A note on accuracy: these are the chords as most published charts give them. Many charts also add an
+  <strong>A7</strong> in the second half of bar 8, which leads into bar 9. We'll pick that up when we play
+  the rest of the tune.<sup class="cite"><a href="#s1">[1]</a></sup></p>
+
+  <h2>Check yourself</h2>
+  <p>If you got all eight bars, you just played the chords of a jazz standard's entire A section from a
+  lead sheet, with no help. That's a quarter of the tune, and the A section comes back later in the form. If you missed
+  any, it was probably the Bm7♭5 or the E7: run it again tomorrow rather than five times tonight. Coming back
+  after a day's gap is what makes it stick.</p>
+
+  <p><strong>On a real piano or keyboard?</strong> Play the eight chords with your left hand, one per four slow
+  counts. Don't worry about rhythm or melody yet. The goal is to move from chord to chord without stopping.</p>
+
+  <div class="src">
+    <div class="kicker">Read / watch this next — primary source</div>
+    <p style="margin:.4rem 0 0"><strong>Hal Leonard Jazz Piano Method, Book 1</strong>. This is the course's
+    backbone text. Go to the section on minor-key harmony and the half-diminished chord, and use its
+    play-along audio to hear a minor ii–V–i with a full rhythm section behind it.</p>
+    <p style="margin:.6rem 0 0;font-size:.9rem"><a href="https://www.halleonard.com/">halleonard.com</a> ·
+    for a clear spoken walk-through of the same idea at the keyboard, browse
+    <a href="https://www.youtube.com/@AimeeNolteMusic">Aimee Nolte Music</a> for her minor ii–V videos.</p>
+  </div>
+
+  <div class="ask">
+    <strong>I'm your teacher — use me.</strong> Wondering why E7 has a G♯ when the key is A minor? Curious
+    what the <em>melody</em> does over these bars, or what happens in bars 9–16? Struggling to switch quickly
+    between two chords on a real keyboard? Ask in the chat.
+  </div>
+
+  <div class="footer">
+    <strong>Sources:</strong><br>
+    <span id="s1">[1]</span> Bars 1–8 in C (Am7 · Dm7 · G7 · Cmaj7 · Fmaj7 · Bm7♭5 · E7 · Am7, often with A7 at the end of bar 8), and Bm7♭5–E7–Am7 as a minor ii–V–i. These agree across published chord charts and lessons, for example
+    <a href="https://nationalguitaracademy.com/songs/fly-me-to-the-moon-chords/">National Guitar Academy</a>,
+    <a href="https://www.jonmaclennan.com/blog/fly-me-to-the-moon-chords">Jon MacLennan</a>,
+    <a href="https://pianowithnate.com/All-Songs/fly-me-to-the-moon">Piano With Nate</a>, and
+    <a href="https://pianogroove.com/?p=31579">PianoGroove</a>. Small differences between versions are normal (some put E7♭9 in bar 7, for example). For a definitive edition, see the Bart Howard lead sheet on Musicnotes.<br><br>
+    <strong>Reference:</strong> <a href="../reference/chord-shapes.html">7th Chord Shapes</a> (now with m7♭5) ·
+    <a href="../reference/reading-lead-sheets.html">Reading Lead Sheets</a> ·
+    <a href="../reference/glossary.html">Glossary</a> (half-diminished, minor ii–V–i, A section).<br>
+    <strong>Previous:</strong> <a href="0005-reading-a-lead-sheet.html">Lesson 5 — Reading a Lead Sheet</a><br>
+    <strong>Coming next:</strong> the B section, so you can play the tune's whole form.<br>
+    <strong>Community (optional, low-pressure):</strong>
+    <a href="https://www.reddit.com/r/Jazzpiano/">r/Jazzpiano</a>.
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var W = 46, BW = 28;
+  var whiteNames = ['C','D','E','F','G','A','B'];
+  var blackAfter = {0:'C♯',1:'D♯',3:'F♯',4:'G♯',5:'A♯'};
+  var baseSemitone = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  function midiFor(letter, octave, sharp){ return (octave + 1) * 12 + baseSemitone[letter] + (sharp ? 1 : 0); }
+
+  function buildKeyboard(el){
+    var html = '';
+    for (var oct = 0; oct < 2; oct++){
+      var o = 3 + oct;
+      for (var i = 0; i < 7; i++){
+        html += '<div class="white" data-midi="' + midiFor(whiteNames[i], o, false) + '" style="left:' + ((oct*7+i)*W) + 'px">' +
+          '<span class="lbl">' + whiteNames[i] + o + '</span></div>';
+      }
+      for (var k in blackAfter){
+        var idx = parseInt(k, 10);
+        html += '<div class="black" data-midi="' + midiFor(whiteNames[idx], o, true) + '" style="left:' + ((oct*7+idx+1)*W - BW/2) + 'px"></div>';
+      }
+    }
+    el.innerHTML = html;
+    var keys = Array.prototype.slice.call(el.querySelectorAll('.white,.black'));
+    var byMidi = {};
+    keys.forEach(function(k){ byMidi[k.getAttribute('data-midi')] = k; });
+    return { keys: keys, byMidi: byMidi };
+  }
+  function clearKeys(kb){ kb.keys.forEach(function(k){ k.classList.remove('lit','is-root','selected','correct','wrong','missed'); }); }
+  function lightChord(kb, notes){
+    clearKeys(kb);
+    notes.forEach(function(m, i){ var k = kb.byMidi[m]; if (k) k.classList.add(i === 0 ? 'is-root' : 'lit'); });
+  }
+
+  var audioCtx = null;
+  function ensureAudio(){ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+  function tone(midi, at, dur, level){
+    var ctx = ensureAudio();
+    var osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.linearRampToValueAtTime(level, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur - 0.03);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(at); osc.stop(at + dur);
+  }
+  function playMidi(m){ var ctx = ensureAudio(); tone(m, ctx.currentTime, 0.6, 0.22); }
+  function playChord(notes, at){
+    var ctx = ensureAudio(), t = (at === undefined) ? ctx.currentTime : at;
+    notes.forEach(function(m, i){ tone(m, t + i*0.02, 1.2, 0.15); });
+  }
+  function clickToPlay(kb){
+    kb.keys.forEach(function(k){
+      k.addEventListener('click', function(){
+        if (k.dataset.quiz === '1') return;
+        playMidi(parseInt(k.getAttribute('data-midi'), 10));
+        k.classList.add('pressed'); setTimeout(function(){ k.classList.remove('pressed'); }, 300);
+      });
+    });
+  }
+  function sameSet(a, b){
+    if (a.length !== b.length) return false;
+    var x = a.slice().sort(function(p,q){return p-q;}), y = b.slice().sort(function(p,q){return p-q;});
+    return x.every(function(v, i){ return v === y[i]; });
+  }
+
+  /* ---------- Widget 1: four colors on C ---------- */
+  var kb1 = buildKeyboard(document.getElementById('kbd1')); clickToPlay(kb1);
+  var DEMOS = [
+    { sym:'Cmaj7',  notes:[60,64,67,71], txt:'Cmaj7 — C E G B' },
+    { sym:'C7',     notes:[60,64,67,70], txt:'C7 — C E G B♭ (7th flattened)' },
+    { sym:'Cm7',    notes:[60,63,67,70], txt:'Cm7 — C E♭ G B♭ (3rd flattened too)' },
+    { sym:'Cm7♭5',  notes:[60,63,66,70], txt:'Cm7♭5 — C E♭ G♭ B♭ (5th flattened too)' }
+  ];
+  var status1 = document.getElementById('status1');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-demo]'), function(btn){
+    btn.addEventListener('click', function(){
+      var d = DEMOS[parseInt(btn.getAttribute('data-demo'), 10)];
+      lightChord(kb1, d.notes); playChord(d.notes); status1.textContent = d.txt;
+    });
+  });
+
+  /* ---------- Shared quiz engine: select keys, check against target ---------- */
+  function makeQuiz(opts){
+    var kb = opts.kb, rounds = opts.rounds, i = 0, score = 0, checking = false, active = false;
+    kb.keys.forEach(function(k){
+      k.addEventListener('click', function(){
+        if (!active || checking) return;
+        var m = parseInt(k.getAttribute('data-midi'), 10);
+        if (k.classList.contains('is-root') && opts.rootGiven) { playMidi(m); return; }
+        k.classList.toggle('selected');
+        playMidi(m);
+      });
+    });
+    function selected(){
+      return kb.keys.filter(function(k){ return k.classList.contains('selected'); })
+        .map(function(k){ return parseInt(k.getAttribute('data-midi'), 10); });
+    }
+    function load(){
+      clearKeys(kb); checking = false;
+      var r = rounds[i];
+      if (opts.rootGiven){ var rk = kb.byMidi[r.notes[0]]; if (rk) rk.classList.add('is-root'); }
+      opts.onLoad(r, i);
+      opts.fb.textContent = ''; opts.fb.className = 'quiz-fb';
+      opts.check.style.display = ''; opts.next.style.display = 'none';
+      opts.status.textContent = (opts.unit || 'Chord') + ' ' + (i+1) + ' of ' + rounds.length;
+    }
+    function check(){
+      var r = rounds[i], sel = selected(), ok;
+      if (opts.rootGiven){
+        ok = sameSet(sel, r.notes.slice(1));
+      } else {
+        var pcSel = sel.map(function(m){ return m % 12; });
+        var pcT = r.notes.map(function(m){ return m % 12; });
+        var uniq = pcSel.filter(function(v, j){ return pcSel.indexOf(v) === j; });
+        ok = sel.length === 4 && uniq.length === 4 && sameSet(uniq, pcT);
+      }
+      checking = true;
+      var targetPcs = r.notes.map(function(m){ return m % 12; });
+      kb.keys.forEach(function(k){
+        if (!k.classList.contains('selected')) return;
+        var m = parseInt(k.getAttribute('data-midi'), 10);
+        var good = opts.rootGiven ? r.notes.indexOf(m) > 0 : targetPcs.indexOf(m % 12) !== -1;
+        k.classList.remove('selected'); k.classList.add(good ? 'correct' : 'wrong');
+      });
+      if (ok){
+        score++;
+        opts.fb.className = 'quiz-fb r';
+        opts.fb.textContent = '✓ Yes — ' + r.sym + ' is ' + r.spell + '.';
+        playChord(r.notes);
+      } else {
+        // show the root-position answer
+        r.notes.forEach(function(m, j){
+          var k = kb.byMidi[m];
+          if (k && !k.classList.contains('correct')) k.classList.add(j === 0 && opts.rootGiven ? 'is-root' : 'missed');
+        });
+        opts.fb.className = 'quiz-fb w';
+        opts.fb.textContent = '✗ Not quite. ' + r.sym + ' is ' + r.spell + ' (dashed keys show where). ' + (r.hint || '');
+        playChord(r.notes);
+      }
+      if (opts.onResult) opts.onResult(i, ok);
+      opts.check.style.display = 'none';
+      opts.next.style.display = '';
+      opts.next.textContent = (i === rounds.length - 1) ? 'See score' : opts.nextLabel;
+    }
+    function next(){
+      i++;
+      if (i < rounds.length) { load(); return; }
+      active = false; clearKeys(kb);
+      kb.keys.forEach(function(k){ k.dataset.quiz = ''; });
+      opts.next.style.display = 'none';
+      opts.fb.textContent = '';
+      opts.status.textContent = 'Done.';
+      opts.score.textContent = opts.finish(score, rounds.length);
+      opts.start.style.display = ''; opts.start.textContent = 'Run it again';
+      if (opts.onFinish) opts.onFinish();
+    }
+    opts.check.addEventListener('click', check);
+    opts.next.addEventListener('click', next);
+    opts.start.addEventListener('click', function(){
+      ensureAudio();
+      i = 0; score = 0; active = true;
+      kb.keys.forEach(function(k){ k.dataset.quiz = '1'; });
+      opts.score.textContent = ''; opts.start.style.display = 'none';
+      if (opts.onStart) opts.onStart();
+      load();
+    });
+  }
+
+  /* ---------- Widget 2: interleaved chord builder (root given) ---------- */
+  var kb2 = buildKeyboard(document.getElementById('kbd2')); clickToPlay(kb2);
+  var R2 = [
+    { sym:'Bm7♭5', notes:[59,62,65,69], spell:'B D F A',   hint:'Half-diminished: 3, 6, 10 half steps above the root.' },
+    { sym:'E7',    notes:[52,56,59,62], spell:'E G♯ B D',  hint:'Dominant: 4, 7, 10 half steps above the root.' },
+    { sym:'Dm7♭5', notes:[50,53,56,60], spell:'D F A♭ C',  hint:'Half-diminished: play Dm7, then lower the A to A♭.' },
+    { sym:'Am7',   notes:[57,60,64,67], spell:'A C E G',   hint:'Minor 7: 3, 7, 10 half steps above the root.' },
+    { sym:'Em7♭5', notes:[52,55,58,62], spell:'E G B♭ D',  hint:'Half-diminished: play Em7, then lower the B to B♭.' },
+    { sym:'G7',    notes:[55,59,62,65], spell:'G B D F',   hint:'Dominant: 4, 7, 10 half steps above the root.' }
+  ];
+  var prompt2 = document.getElementById('prompt2');
+  makeQuiz({
+    kb: kb2, rounds: R2, rootGiven: true, nextLabel: 'Next chord',
+    status: document.getElementById('status2'), fb: document.getElementById('fb2'),
+    score: document.getElementById('score2'), start: document.getElementById('start2'),
+    check: document.getElementById('check2'), next: document.getElementById('next2'),
+    onLoad: function(r){ prompt2.innerHTML = 'Build <b>' + r.sym + '</b> — click the three notes above the marked root.'; },
+    onFinish: function(){ prompt2.textContent = ''; },
+    finish: function(s, n){
+      return 'You built ' + s + ' / ' + n + '. ' + (s === n
+        ? 'Clean. You can read the new symbol and play it straight away.'
+        : 'Look again at the family-tree table (3 · 6 · 10 for m7♭5), then run it once more.');
+    }
+  });
+
+  /* ---------- Widget 3: major vs minor ii–V ---------- */
+  var kb3 = buildKeyboard(document.getElementById('kbd3')); clickToPlay(kb3);
+  var status3 = document.getElementById('status3'), readout3 = document.getElementById('readout3');
+  var MAJ = [ {sym:'Dm7',notes:[50,53,57,60],fn:'ii'}, {sym:'G7',notes:[55,59,62,65],fn:'V'}, {sym:'Cmaj7',notes:[48,52,55,59],fn:'I'} ];
+  var MIN = [ {sym:'Bm7♭5',notes:[59,62,65,69],fn:'ii'}, {sym:'E7',notes:[52,56,59,62],fn:'V'}, {sym:'Am7',notes:[57,60,64,67],fn:'i'} ];
+  function runProg(prog, label, btns){
+    btns.forEach(function(b){ b.disabled = true; });
+    status3.textContent = label;
+    prog.forEach(function(c, j){
+      setTimeout(function(){
+        lightChord(kb3, c.notes); playChord(c.notes);
+        readout3.innerHTML = '<span class="fn">' + c.sym + '</span> &nbsp;·&nbsp; ' + c.fn;
+      }, j * 1100);
+    });
+    setTimeout(function(){ btns.forEach(function(b){ b.disabled = false; }); }, prog.length * 1100 + 200);
+  }
+  var maj3 = document.getElementById('maj3'), min3 = document.getElementById('min3');
+  maj3.addEventListener('click', function(){ runProg(MAJ, 'Major ii–V–I, home is C', [maj3, min3]); });
+  min3.addEventListener('click', function(){ runProg(MIN, 'Minor ii–V–i, home is A', [maj3, min3]); });
+
+  /* ---------- Widget 4: the A section ---------- */
+  var BARS = [
+    { sym:'Am7',   notes:[57,60,64,67], spell:'A C E G' },
+    { sym:'Dm7',   notes:[50,53,57,60], spell:'D F A C' },
+    { sym:'G7',    notes:[55,59,62,65], spell:'G B D F' },
+    { sym:'Cmaj7', notes:[48,52,55,59], spell:'C E G B' },
+    { sym:'Fmaj7', notes:[53,57,60,64], spell:'F A C E' },
+    { sym:'Bm7♭5', notes:[59,62,65,69], spell:'B D F A', hint:'Root B, then 3 · 6 · 10 half steps up.' },
+    { sym:'E7',    notes:[52,56,59,62], spell:'E G♯ B D', hint:'Remember the G♯: it’s a dominant 7.' },
+    { sym:'Am7',   notes:[57,60,64,67], spell:'A C E G' }
+  ];
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(n, a){ var e = document.createElementNS(SVGNS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  var sheet = document.getElementById('sheet4'), HL = [];
+  (function draw(){
+    var x0 = 10, ys = [50,62,74,86,98], clefW = 52, barW = (760 - x0 - clefW - 12) / 8;
+    for (var i = 0; i < 8; i++){
+      var bx = x0 + clefW + i*barW;
+      var r = svgEl('rect', { class:'hl', x:bx+1, y:6, width:barW-2, height:106, rx:4 });
+      sheet.appendChild(r); HL.push(r);
+    }
+    ys.forEach(function(y){ sheet.appendChild(svgEl('line',{x1:x0,y1:y,x2:x0+clefW+8*barW,y2:y,stroke:'#1a1a1a','stroke-width':1})); });
+    var clef = svgEl('text',{x:x0+2,y:94,'font-size':48,'font-family':'Georgia,serif',fill:'#1a1a1a'}); clef.textContent = '𝄞'; sheet.appendChild(clef);
+    BARS.forEach(function(b, i){
+      var bx = x0 + clefW + i*barW;
+      sheet.appendChild(svgEl('line',{x1:bx,y1:ys[0],x2:bx,y2:ys[4],stroke:'#1a1a1a','stroke-width':1.3}));
+      var t = svgEl('text',{x:bx+barW/2,y:34,'font-size':16,'font-weight':700,'font-family':'Georgia,serif',fill:'#7a5c2e','text-anchor':'middle'});
+      t.textContent = b.sym; sheet.appendChild(t);
+      var n = svgEl('text',{x:bx+6,y:116,'font-size':10,'font-family':'ui-sans-serif,system-ui,sans-serif',fill:'#9a948a'});
+      n.textContent = i+1; sheet.appendChild(n);
+      // slashes = "play the chord here" (4 beats)
+      for (var s = 0; s < 4; s++){
+        var sx = bx + barW*(0.2 + s*0.2);
+        sheet.appendChild(svgEl('line',{x1:sx-4,y1:80,x2:sx+4,y2:68,stroke:'#1a1a1a','stroke-width':3}));
+      }
+    });
+    var fx = x0 + clefW + 8*barW;
+    sheet.appendChild(svgEl('line',{x1:fx,y1:ys[0],x2:fx,y2:ys[4],stroke:'#1a1a1a','stroke-width':1.3}));
+  })();
+  function hlClear(){ HL.forEach(function(r){ r.setAttribute('class','hl'); }); }
+  function hlNow(i){ HL.forEach(function(r, j){ if (j === i) r.setAttribute('class','hl now'); else if (r.getAttribute('class') === 'hl now') r.setAttribute('class','hl'); }); }
+
+  var kb4 = buildKeyboard(document.getElementById('kbd4')); clickToPlay(kb4);
+  var status4 = document.getElementById('status4'), prompt4 = document.getElementById('prompt4');
+  var listen4 = document.getElementById('listen4'), start4 = document.getElementById('start4');
+  listen4.addEventListener('click', function(){
+    listen4.disabled = true; start4.disabled = true; hlClear();
+    BARS.forEach(function(b, i){
+      setTimeout(function(){ hlNow(i); lightChord(kb4, b.notes); playChord(b.notes); status4.textContent = 'Bar ' + (i+1) + ' — ' + b.sym; }, i * 1100);
+    });
+    setTimeout(function(){
+      hlClear(); clearKeys(kb4); listen4.disabled = false; start4.disabled = false;
+      status4.textContent = 'That’s the whole A section. Now you play it.';
+    }, BARS.length * 1100 + 300);
+  });
+  makeQuiz({
+    kb: kb4, rounds: BARS, rootGiven: false, unit: 'Bar', nextLabel: 'Next bar',
+    status: status4, fb: document.getElementById('fb4'),
+    score: document.getElementById('score4'), start: start4,
+    check: document.getElementById('check4'), next: document.getElementById('next4'),
+    onStart: function(){ hlClear(); listen4.disabled = true; },
+    onLoad: function(r, i){ hlNow(i); prompt4.innerHTML = 'Bar ' + (i+1) + ': play <b>' + r.sym + '</b> — all four notes, any octave.'; },
+    onResult: function(i, ok){ HL[i].setAttribute('class', ok ? 'hl ok' : 'hl miss'); },
+    onFinish: function(){ prompt4.textContent = ''; listen4.disabled = false; },
+    finish: function(s, n){
+      return 'You played ' + s + ' / ' + n + ' bars. ' + (s === n
+        ? 'That’s the full A section of a real standard, read and played by you. Press “Listen first” to hear what you just played.'
+        : 'The red bars are the ones to revisit. Come back tomorrow and run it again; the gap helps it stick.');
+    }
+  });
+})();
+</script>
+</body>
+</html>
