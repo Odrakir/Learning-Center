@@ -11,4 +11,4 @@ answers have been reported back. Treat everything up to Lesson 5 as *covered*, n
   that drill went before planning Lesson 7. A miss on Dm7/G7/Cmaj7 means review comes before the B section.
 - There was about a three-month gap between Lesson 5 and Lesson 6. If the retrieval check goes poorly, that is
   expected forgetting, not a failure. Re-drill, don't re-teach.
-- Still unknown: whether he has a real keyboard yet (it changes how much the lessons can assign off-screen).
+- Confirmed 2026-12-01: still no keyboard. Every feedback loop has to stay in the browser for now.

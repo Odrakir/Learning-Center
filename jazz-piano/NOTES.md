@@ -36,6 +36,6 @@
 7. Next: the B section → whole form (A–B–A–B′ per chord-chart sources). Verify the B-section changes against a published chart before teaching; webfetch was blocked this session (proxy), so only search snippets were available. Bars 1–8 agreed across several snippets. Probably introduces the A7 in bar 8 as a "secondary dominant" (keep the theory light) and possibly C6 / E7♭9 variants. Check the learning record first: if the L6 run went badly, do a review lesson first.
 
 ## Open questions to revisit
-- Ask how the Lesson 6 A-section drill went (score, which bars missed). It is the first real evidence of retention. See learning-records/0001.
-- Has he gotten a keyboard yet? Check in a future session — once he has one, lessons can shift from on-screen-only to "try this on your real instrument."
+- He said he will report back on the Lesson 6 drill. Ask how the Lesson 6 A-section drill went (score, which bars missed). It is the first real evidence of retention. See learning-records/0001.
+- 2026-12-01: still no keyboard (confirmed after Lesson 6). Keep lessons fully on-screen and keep the "on a real keyboard?" steps optional. Has he gotten a keyboard yet? Check in a future session — once he has one, lessons can shift from on-screen-only to "try this on your real instrument."
 - Any specific songs/artists that drew him to jazz piano? Not yet asked — could sharpen song choice for the "first standard" lesson.
