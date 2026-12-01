@@ -75,14 +75,16 @@
   <tr class="done"><td><strong>Major 7 (maj7)</strong></td><td class="formula">0 · +4 · +3 · +4</td><td>bright, lush — "home"</td></tr>
   <tr class="done"><td><strong>Dominant 7 (dom7 / "7")</strong></td><td class="formula">0 · +4 · +3 · +3</td><td>bluesy, wants to resolve</td></tr>
   <tr class="done"><td><strong>Minor 7 (min7)</strong></td><td class="formula">0 · +3 · +4 · +3</td><td>mellow, dark</td></tr>
+  <tr class="done"><td><strong>Half-diminished (m7♭5 / ø7)</strong></td><td class="formula">0 · +3 · +3 · +4</td><td>dark, unsettled — wants to move</td></tr>
 </table>
 
 <div class="pattern-note">
   <strong>The move:</strong> the root and 5th (+7 half steps) never change. Only the 3rd and 7th shift:
   maj7 keeps both "major" (+4 / +11 from root); dom7 flattens just the 7th (+4 / +10); min7 flattens both
   the 3rd and 7th (+3 / +10). Flat the 7th, then decide whether the 3rd is flat too — that's the whole
-  family tree. See <a href="../lessons/0003-minor-and-dominant-seventh-chords.html">Lesson 3</a> for the
-  full walkthrough.
+  family tree. One step further: flatten the 5th of a min7 too (+3 / +6 / +10) and you get the
+  half-diminished m7♭5. See <a href="../lessons/0003-minor-and-dominant-seventh-chords.html">Lesson 3</a> and
+  <a href="../lessons/0006-half-diminished-and-the-minor-ii-v.html">Lesson 6</a> for the full walkthrough.
 </div>
 
 <h2>Major 7 — worked examples</h2>
@@ -114,8 +116,16 @@
   <tr><td>G (Gm7)</td><td>G B♭ D F</td></tr>
   <tr><td>A (Am7)</td><td>A C E G</td></tr>
 </table>
+<h2>Half-diminished (m7♭5) — worked examples</h2>
+<table>
+  <tr><th>Root</th><th>m7♭5 spelling</th></tr>
+  <tr><td>C (Cm7♭5)</td><td>C E♭ G♭ B♭</td></tr>
+  <tr><td>D (Dm7♭5)</td><td>D F A♭ C</td></tr>
+  <tr><td>E (Em7♭5)</td><td>E G B♭ D</td></tr>
+  <tr><td>B (Bm7♭5)</td><td>B D F A — all white keys; the ii of A minor</td></tr>
+</table>
 
-<h2>Same root, three colors — on the keyboard</h2>
+<h2>Same root, four colors — on the keyboard</h2>
 <p>C4 as the root each time. Watch how little actually moves: the root and 5th (green outline) are identical
 in all three; only the 3rd and 7th (filled green) shift between them.</p>
 <div class="kbd-scroll">
@@ -130,6 +140,10 @@ in all three; only the 3rd and 7th (filled green) shift between them.</p>
   <div class="kbd" id="kbdMin"></div>
 </div>
 <p style="text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.82rem;color:var(--muted);margin-top:-.6rem">Cm7 — C E♭ G B♭</p>
+<div class="kbd-scroll">
+  <div class="kbd" id="kbdHd"></div>
+</div>
+<p style="text-align:center;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.82rem;color:var(--muted);margin-top:-.6rem">Cm7♭5 — C E♭ G♭ B♭ (the 5th moves too)</p>
 
 <div class="nav">
   Reference · part of the <a href="../lessons/0003-minor-and-dominant-seventh-chords.html">Jazz Piano</a> workspace.
@@ -178,6 +192,7 @@ in all three; only the 3rd and 7th (filled green) shift between them.</p>
   renderChordKbd('kbd', [0, 4, 7, 11], DEGREES);
   renderChordKbd('kbdDom', [0, 4, 7, 10], DEGREES);
   renderChordKbd('kbdMin', [0, 3, 7, 10], DEGREES);
+  renderChordKbd('kbdHd', [0, 3, 6, 10], ['R', '3', '♭5', '7']);
 })();
 </script>
 </body>
